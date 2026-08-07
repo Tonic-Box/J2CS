@@ -1,5 +1,6 @@
 package com.tonic.j2cs.structured;
 
+import com.tonic.j2cs.emit.MethodBodyEmitter;
 import com.tonic.analysis.source.ast.expr.ArrayAccessExpr;
 import com.tonic.analysis.source.ast.expr.BinaryExpr;
 import com.tonic.analysis.source.ast.expr.BinaryOperator;
@@ -1416,7 +1417,7 @@ final class StructuredBodyEmitter {
             throw new UnsupportedBodyException("structured: instanceof " + i.getCheckType());
         }
         CsType target = naming.typeMapper().computeType(descOf(i.getCheckType()));
-        return "(" + expr(i.getExpression()) + " is " + target.csText() + ")";
+        return "(" + MethodBodyEmitter.instanceCheck(expr(i.getExpression()), target) + ")";
     }
 
     private String arguments(String methodDesc, List<Expression> args) {

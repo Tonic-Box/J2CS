@@ -56,7 +56,7 @@ namespace javax.swing
             }
         }
 
-        public void setForeground(global::java.awt.Color color)
+        public override void setForeground(global::java.awt.Color color)
         {
             if (label != null && color != null)
             {
@@ -64,7 +64,7 @@ namespace javax.swing
             }
         }
 
-        public void setFont(global::java.awt.Font font)
+        public override void setFont(global::java.awt.Font font)
         {
             if (label != null && font != null)
             {

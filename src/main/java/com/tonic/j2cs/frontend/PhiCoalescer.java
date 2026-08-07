@@ -4,10 +4,12 @@ import com.tonic.analysis.ssa.cfg.ExceptionHandler;
 import com.tonic.analysis.ssa.cfg.IRBlock;
 import com.tonic.analysis.ssa.cfg.IRMethod;
 import com.tonic.analysis.ssa.ir.CopyInstruction;
+import com.tonic.analysis.ssa.ir.PhiInstruction;
 import com.tonic.analysis.ssa.ir.IRInstruction;
 import com.tonic.analysis.ssa.lower.CopyInfo;
 import com.tonic.analysis.ssa.type.IRType;
 import com.tonic.analysis.ssa.value.SSAValue;
+import com.tonic.analysis.ssa.value.Value;
 import com.tonic.j2cs.J2csException;
 import com.tonic.j2cs.model.LoweredMethod;
 import com.tonic.j2cs.model.SlotDecl;
@@ -57,6 +59,24 @@ public final class PhiCoalescer {
             members.add(entry.getKey());
             for (CopyInfo copy : entry.getValue()) {
                 members.add(copy.copyValue());
+            }
+        }
+        // A phi the eliminator left in place is stack-resident: it keeps its value on the JVM operand
+        // stack instead of taking a copy, so nothing maps it to a slot. C# has no operand stack, so
+        // coalesce it with its incomings - each arm's own instruction then writes the shared slot and
+        // the merge reads it, which is the destruction the copies would have performed.
+        for (IRBlock block : blockOrder) {
+            for (PhiInstruction phi : block.getPhiInstructions()) {
+                if (phi.getResult() == null) {
+                    continue;
+                }
+                members.add(phi.getResult());
+                for (Value incoming : phi.getIncomingValues().values()) {
+                    if (incoming instanceof SSAValue incomingValue) {
+                        members.add(incomingValue);
+                        union(parent, phi.getResult(), incomingValue);
+                    }
+                }
             }
         }
         for (ExceptionHandler handler : ir.getExceptionHandlers()) {

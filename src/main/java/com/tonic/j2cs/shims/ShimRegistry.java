@@ -587,6 +587,7 @@ public final class ShimRegistry {
             "java/lang/Thread",
             "java/lang/ref/WeakReference",
             "java/lang/ref/PhantomReference",
+            "java/util/AbstractMap",
             "java/util/HashMap",
             "java/util/ArrayList",
             "java/util/LinkedHashMap",
@@ -597,6 +598,8 @@ public final class ShimRegistry {
             "javax/swing/JPanel",
             "javax/swing/JToolBar",
             "javax/swing/SwingWorker",
+            "java/awt/Graphics",
+            "java/awt/Graphics2D",
             "java/awt/event/KeyAdapter",
             "java/awt/event/MouseAdapter",
             "java/awt/event/WindowAdapter");
@@ -628,6 +631,33 @@ public final class ShimRegistry {
             Map.entry("done()V", "done"),
             Map.entry("run()V", "run"),
             Map.entry("initialValue()Ljava/lang/Object;", "initialValue"));
+
+    /**
+     * Virtual members declared by a specific extendable shim, keyed by that shim's internal name. Consulted
+     * only for the supertype a class actually extends, so a name every collection shares cannot be claimed
+     * as an override by a subclass of an unrelated shim.
+     */
+    public static final Map<String, Set<String>> EXTENDABLE_VIRTUALS_BY_SUPER = Map.of(
+            "java/util/AbstractMap", Set.of(
+                    "size()I",
+                    "isEmpty()Z",
+                    "containsKey(Ljava/lang/Object;)Z",
+                    "get(Ljava/lang/Object;)Ljava/lang/Object;",
+                    "put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+                    "remove(Ljava/lang/Object;)Ljava/lang/Object;",
+                    "clear()V",
+                    "keySet()Ljava/util/Set;",
+                    "values()Ljava/util/Collection;",
+                    "entrySet()Ljava/util/Set;"),
+            "java/awt/Graphics", Set.of("dispose()V"),
+            "java/awt/Graphics2D", Set.of("dispose()V"),
+            "java/io/InputStream", Set.of(
+                    "read()I",
+                    "read([B)I",
+                    "read([BII)I",
+                    "available()I",
+                    "skip(J)J",
+                    "close()V"));
 
     public static final Set<String> EXTENDABLE_MEMBER_NAMES = Set.of(
             "getMessage", "JavaClassName", "message", "__origin",

@@ -73,6 +73,19 @@ namespace java.lang
             return ArrayBoxes.GetValue(array, a => new global::java.lang.J2csArray(a, desc));
         }
 
+        /// <summary>Java {@code instanceof T[]} for a value in an Object slot. Arrays reach such a slot
+        /// boxed, so testing the slot against a C# array type is always false; test the boxed array
+        /// instead. An operand that is already a native array is tested directly. Type.IsInstanceOfType
+        /// gives reference-array covariance, matching Java.</summary>
+        public static bool IsArrayOf(object o, global::System.Type arrayType)
+        {
+            if (o is global::java.lang.J2csArray a)
+            {
+                return arrayType.IsInstanceOfType(a.Value);
+            }
+            return arrayType.IsInstanceOfType(o);
+        }
+
         /// <summary>Widen any array to a java.lang.Object[] (the java Object[] varargs boundary). A
         /// class-element array is already covariant to Object[] and passes through aliased; an
         /// interface-element array (e.g. List[]) is not C#-covariant to the shim Object class array,

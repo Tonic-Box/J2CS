@@ -65,32 +65,32 @@ namespace jdefault
 
         internal static void main(String[] p0)
         {
-            for (int local1 = 1; local1 <= 30; local1 = unchecked(local1 + 1))
+            for (int local1 = 1; local1 <= 30; local1++)
             {
-                if ((JRuntime.Irem(local1, 15)) != 0)
-                {
-                    if ((JRuntime.Irem(local1, 3)) != 0)
-                    {
-                        if ((JRuntime.Irem(local1, 5)) != 0)
-                        {
-                            System.@out.println(local1);
-                        }
-                        else
-                        {
-                            System.@out.println(String.Intern("Buzz"));
-                        }
-                    }
-                    else
-                    {
-                        System.@out.println(String.Intern("Fizz"));
-                    }
-                }
-                else
+                if ((JRuntime.Irem(local1, 15)) == 0)
                 {
                     System.@out.println(String.Intern("FizzBuzz"));
                 }
+                else
+                {
+                    if ((JRuntime.Irem(local1, 3)) == 0)
+                    {
+                        System.@out.println(String.Intern("Fizz"));
+                    }
+                    else
+                    {
+                        if ((JRuntime.Irem(local1, 5)) == 0)
+                        {
+                            System.@out.println(String.Intern("Buzz"));
+                        }
+                        else
+                        {
+                            System.@out.println(local1);
+                        }
+                    }
+                }
             }
-            for (int local1_1 = 1; local1_1 <= 5; local1_1 = unchecked(local1_1 + 1))
+            for (int local1_1 = 1; local1_1 <= 5; local1_1++)
             {
                 System.@out.println(String.Wrap(JRuntime.Str(local1_1) + ": " + JRuntime.Str(FizzBuzz.label(local1_1))));
             }

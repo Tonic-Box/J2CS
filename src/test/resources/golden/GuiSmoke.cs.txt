@@ -11,7 +11,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <AssemblyName>GuiSmoke</AssemblyName>
     <RootNamespace></RootNamespace>
-    <NoWarn>CS0108;CS0162;CS0164;CS0219;CS0414;CS0649;CS1717</NoWarn>
+    <NoWarn>CS0108;CS0162;CS0164;CS0219;CS0414;CS0649;CS0675;CS1717</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="11.2.1" />

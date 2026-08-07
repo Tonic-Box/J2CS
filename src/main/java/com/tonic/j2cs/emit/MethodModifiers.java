@@ -35,6 +35,10 @@ public final class MethodModifiers {
         if (isOverride) {
             return isAbstract ? "public abstract override " : "public override ";
         }
+        String csName = naming.namerOf(classInternalName).methodName(method);
+        if (!isRoot && MemberNamer.hidesObjectVirtual(csName, method.getDesc())) {
+            return isAbstract ? "public abstract new " : "public new virtual ";
+        }
         return isAbstract ? "public abstract " : "public virtual ";
     }
 
@@ -43,6 +47,10 @@ public final class MethodModifiers {
         String external = naming.hierarchy().firstExternalSuper(classInternalName);
         if (external == null || !ShimRegistry.isExtendable(external)) {
             return false;
+        }
+        if (ShimRegistry.EXTENDABLE_VIRTUALS_BY_SUPER
+                .getOrDefault(external, java.util.Set.of()).contains(name + desc)) {
+            return true;
         }
         return ShimRegistry.EXTENDABLE_VIRTUALS.containsKey(name + desc);
     }

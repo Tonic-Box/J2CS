@@ -189,6 +189,29 @@ public final class MemberNamer {
         return OBJECT_OVERRIDES.containsKey(key(name, descriptor));
     }
 
+    /**
+     * Whether an emitted member lands on a virtual java.lang.Object declares but cannot override it.
+     * A covariant Java override ({@code Spatial clone()}) keeps the plain C# name to implement the
+     * interface that declares it, so it collides with {@code Object.clone()} while returning another
+     * type - and C# has no covariant override to an unrelated return type. Such a member hides.
+     *
+     * @param csName the emitted C# member name
+     * @param descriptor the Java method descriptor
+     * @return true when the member hides an Object virtual instead of overriding it
+     */
+    public static boolean hidesObjectVirtual(String csName, String descriptor) {
+        if (isObjectOverride(csName, descriptor)) {
+            return false;
+        }
+        int close = descriptor.indexOf(')');
+        boolean noParams = close == 1;
+        if (noParams && ("clone".equals(csName) || "toString".equals(csName)
+                || "hashCode".equals(csName) || "getClass".equals(csName))) {
+            return true;
+        }
+        return "equals".equals(csName) && descriptor.startsWith("(Ljava/lang/Object;)");
+    }
+
     public static String initMethodName(String descriptor) {
         return "__init" + descriptorSuffix(descriptor);
     }

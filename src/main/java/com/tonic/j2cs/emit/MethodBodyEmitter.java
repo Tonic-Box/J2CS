@@ -455,6 +455,17 @@ public final class MethodBodyEmitter implements IRVisitor<Void> {
         return naming.typeMapper().storageType(descriptor.substring(1));
     }
 
+    /**
+     * The C# test for a Java {@code instanceof}. An array in an Object slot is boxed, so a direct
+     * {@code is T[]} can never hold and has to go through the box.
+     */
+    public static String instanceCheck(String operand, CsType target) {
+        if (target.isArray()) {
+            return "JRuntime.IsArrayOf(" + operand + ", typeof(" + target.csText() + "))";
+        }
+        return operand + " is " + target.csText();
+    }
+
     @Override
     public Void visitTypeCheck(TypeCheckInstruction instr) {
         Value operandValue = instr.getOperand();
@@ -464,14 +475,17 @@ public final class MethodBodyEmitter implements IRVisitor<Void> {
             IRType sourceType = operandValue instanceof SSAValue ssa ? ssa.getType() : null;
             assign(instr, reconciler.cast(target, sourceType, operand));
         } else {
-            assign(instr, "(" + operand + " is " + target.csText() + ") ? 1 : 0");
+            assign(instr, "(" + instanceCheck(operand, target) + ") ? 1 : 0");
         }
         return null;
     }
 
     @Override
     public Void visitPhi(PhiInstruction instr) {
-        throw new UnsupportedBodyException("unexpected phi after SSA destruction");
+        // A stack-resident phi takes no copy from the eliminator; PhiCoalescer coalesced it with its
+        // incomings, so each arm's own instruction already wrote the shared slot and there is nothing
+        // to emit here. Any other phi would have been destroyed into copies before emission.
+        return null;
     }
 
     @Override

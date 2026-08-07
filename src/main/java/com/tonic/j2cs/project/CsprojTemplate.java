@@ -29,7 +29,7 @@ public final class CsprojTemplate {
                 + "    <InvariantGlobalization>true</InvariantGlobalization>\n"
                 + "    <AssemblyName>" + assemblyName + "</AssemblyName>\n"
                 + "    <RootNamespace></RootNamespace>\n"
-                + "    <NoWarn>CS0108;CS0162;CS0164;CS0219;CS0414;CS0649;CS1717</NoWarn>\n"
+                + "    <NoWarn>CS0108;CS0162;CS0164;CS0219;CS0414;CS0649;CS0675;CS1717</NoWarn>\n"
                 + "  </PropertyGroup>\n"
                 + (usesGui ? avaloniaPackages() : "")
                 + nativeContent(nativeLibs)
