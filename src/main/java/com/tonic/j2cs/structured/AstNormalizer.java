@@ -1,18 +1,18 @@
 package com.tonic.j2cs.structured;
 
-import com.tonic.analysis.source.ast.stmt.BlockStmt;
-import com.tonic.analysis.source.ast.transform.ArrayInitializerReconstructor;
-import com.tonic.analysis.source.ast.transform.ControlFlowSimplifier;
-import com.tonic.analysis.source.ast.transform.DeadStoreEliminator;
-import com.tonic.analysis.source.ast.transform.DeadVariableEliminator;
-import com.tonic.analysis.source.ast.transform.DeclarationHoister;
-import com.tonic.analysis.source.ast.transform.ForLoopCounterFolder;
-import com.tonic.analysis.source.ast.transform.PatternInstanceOfReconstructor;
-import com.tonic.analysis.source.ast.transform.PatternSwitchReconstructor;
-import com.tonic.analysis.source.ast.transform.RedundantAssignmentEliminator;
-import com.tonic.analysis.source.ast.transform.ScopeEscapeHoister;
-import com.tonic.analysis.source.ast.transform.SingleUseInliner;
-import com.tonic.analysis.source.ast.transform.SwitchExpressionReconstructor;
+import com.tonic.yabr.analysis.source.ast.stmt.BlockStmt;
+import com.tonic.yabr.analysis.source.ast.transform.ArrayInitializerReconstructor;
+import com.tonic.yabr.analysis.source.ast.transform.ControlFlowSimplifier;
+import com.tonic.yabr.analysis.source.ast.transform.DeadStoreEliminator;
+import com.tonic.yabr.analysis.source.ast.transform.DeadVariableEliminator;
+import com.tonic.yabr.analysis.source.ast.transform.DeclarationHoister;
+import com.tonic.yabr.analysis.source.ast.transform.ForLoopCounterFolder;
+import com.tonic.yabr.analysis.source.ast.transform.PatternInstanceOfReconstructor;
+import com.tonic.yabr.analysis.source.ast.transform.PatternSwitchReconstructor;
+import com.tonic.yabr.analysis.source.ast.transform.RedundantAssignmentEliminator;
+import com.tonic.yabr.analysis.source.ast.transform.ScopeEscapeHoister;
+import com.tonic.yabr.analysis.source.ast.transform.SingleUseInliner;
+import com.tonic.yabr.analysis.source.ast.transform.SwitchExpressionReconstructor;
 
 /**
  * Applies YABR's AST cleanup transforms in ClassDecompiler's fixed order, per method kind.

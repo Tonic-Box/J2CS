@@ -2,8 +2,8 @@ package com.tonic.j2cs.structured;
 
 import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.report.TranspileReport;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 import java.util.Optional;
 
 /**

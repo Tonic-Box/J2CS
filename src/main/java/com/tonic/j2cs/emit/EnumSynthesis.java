@@ -2,9 +2,9 @@ package com.tonic.j2cs.emit;
 
 import com.tonic.j2cs.naming.CsNamer;
 import com.tonic.j2cs.naming.MemberNamer;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.FieldEntry;
-import com.tonic.type.AccessFlags;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.FieldEntry;
+import com.tonic.yabr.type.AccessFlags;
 
 /**
  * Synthesizes enum values()/valueOf() bodies from the enum's constant fields, replacing the

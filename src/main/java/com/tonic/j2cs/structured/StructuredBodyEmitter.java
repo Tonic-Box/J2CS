@@ -1,48 +1,48 @@
 package com.tonic.j2cs.structured;
 
 import com.tonic.j2cs.emit.MethodBodyEmitter;
-import com.tonic.analysis.source.ast.expr.ArrayAccessExpr;
-import com.tonic.analysis.source.ast.expr.BinaryExpr;
-import com.tonic.analysis.source.ast.expr.BinaryOperator;
-import com.tonic.analysis.source.ast.expr.CastExpr;
-import com.tonic.analysis.source.ast.expr.ClassExpr;
-import com.tonic.analysis.source.ast.expr.Expression;
-import com.tonic.analysis.source.ast.expr.FieldAccessExpr;
-import com.tonic.analysis.source.ast.expr.InstanceOfExpr;
-import com.tonic.analysis.source.ast.expr.LambdaExpr;
-import com.tonic.analysis.source.ast.expr.LiteralExpr;
-import com.tonic.analysis.source.ast.expr.ArrayInitExpr;
-import com.tonic.analysis.source.ast.expr.MethodCallExpr;
-import com.tonic.analysis.source.ast.expr.MethodRefExpr;
-import com.tonic.analysis.source.ast.expr.NewArrayExpr;
-import com.tonic.analysis.source.ast.expr.NewExpr;
-import com.tonic.analysis.source.ast.expr.SuperExpr;
-import com.tonic.analysis.source.ast.expr.TernaryExpr;
-import com.tonic.analysis.source.ast.expr.ThisExpr;
-import com.tonic.analysis.source.ast.expr.UnaryExpr;
-import com.tonic.analysis.source.ast.expr.VarRefExpr;
-import com.tonic.analysis.source.ast.stmt.BlockStmt;
-import com.tonic.analysis.source.ast.stmt.BreakStmt;
-import com.tonic.analysis.source.ast.stmt.CatchClause;
-import com.tonic.analysis.source.ast.stmt.ContinueStmt;
-import com.tonic.analysis.source.ast.stmt.DoWhileStmt;
-import com.tonic.analysis.source.ast.stmt.ExprStmt;
-import com.tonic.analysis.source.ast.stmt.ForEachStmt;
-import com.tonic.analysis.source.ast.stmt.ForStmt;
-import com.tonic.analysis.source.ast.stmt.IfStmt;
-import com.tonic.analysis.source.ast.stmt.LabeledStmt;
-import com.tonic.analysis.source.ast.stmt.ReturnStmt;
-import com.tonic.analysis.source.ast.stmt.Statement;
-import com.tonic.analysis.source.ast.stmt.SwitchCase;
-import com.tonic.analysis.source.ast.stmt.SwitchStmt;
-import com.tonic.analysis.source.ast.stmt.SynchronizedStmt;
-import com.tonic.analysis.source.ast.stmt.ThrowStmt;
-import com.tonic.analysis.source.ast.stmt.TryCatchStmt;
-import com.tonic.analysis.source.ast.stmt.VarDeclStmt;
-import com.tonic.analysis.source.ast.stmt.WhileStmt;
-import com.tonic.analysis.source.ast.type.ReferenceSourceType;
-import com.tonic.analysis.source.ast.type.SourceType;
-import com.tonic.analysis.ssa.value.SSAValue;
+import com.tonic.yabr.analysis.source.ast.expr.ArrayAccessExpr;
+import com.tonic.yabr.analysis.source.ast.expr.BinaryExpr;
+import com.tonic.yabr.analysis.source.ast.expr.BinaryOperator;
+import com.tonic.yabr.analysis.source.ast.expr.CastExpr;
+import com.tonic.yabr.analysis.source.ast.expr.ClassExpr;
+import com.tonic.yabr.analysis.source.ast.expr.Expression;
+import com.tonic.yabr.analysis.source.ast.expr.FieldAccessExpr;
+import com.tonic.yabr.analysis.source.ast.expr.InstanceOfExpr;
+import com.tonic.yabr.analysis.source.ast.expr.LambdaExpr;
+import com.tonic.yabr.analysis.source.ast.expr.LiteralExpr;
+import com.tonic.yabr.analysis.source.ast.expr.ArrayInitExpr;
+import com.tonic.yabr.analysis.source.ast.expr.MethodCallExpr;
+import com.tonic.yabr.analysis.source.ast.expr.MethodRefExpr;
+import com.tonic.yabr.analysis.source.ast.expr.NewArrayExpr;
+import com.tonic.yabr.analysis.source.ast.expr.NewExpr;
+import com.tonic.yabr.analysis.source.ast.expr.SuperExpr;
+import com.tonic.yabr.analysis.source.ast.expr.TernaryExpr;
+import com.tonic.yabr.analysis.source.ast.expr.ThisExpr;
+import com.tonic.yabr.analysis.source.ast.expr.UnaryExpr;
+import com.tonic.yabr.analysis.source.ast.expr.VarRefExpr;
+import com.tonic.yabr.analysis.source.ast.stmt.BlockStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.BreakStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.CatchClause;
+import com.tonic.yabr.analysis.source.ast.stmt.ContinueStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.DoWhileStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.ExprStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.ForEachStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.ForStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.IfStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.LabeledStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.ReturnStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.Statement;
+import com.tonic.yabr.analysis.source.ast.stmt.SwitchCase;
+import com.tonic.yabr.analysis.source.ast.stmt.SwitchStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.SynchronizedStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.ThrowStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.TryCatchStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.VarDeclStmt;
+import com.tonic.yabr.analysis.source.ast.stmt.WhileStmt;
+import com.tonic.yabr.analysis.source.ast.type.ReferenceSourceType;
+import com.tonic.yabr.analysis.source.ast.type.SourceType;
+import com.tonic.yabr.analysis.ssa.value.SSAValue;
 import com.tonic.j2cs.emit.CallRenderer;
 import com.tonic.j2cs.emit.ConcatEmitter;
 import com.tonic.j2cs.emit.ConstRenderer;
@@ -58,8 +58,8 @@ import com.tonic.j2cs.emit.Boxing;
 import com.tonic.j2cs.types.Coercions;
 import com.tonic.j2cs.types.CsType;
 import com.tonic.j2cs.types.TypeMapper;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -689,7 +689,7 @@ final class StructuredBodyEmitter {
      * (one byte); anything meaningfully longer that recovered to nothing dropped its body.
      */
     private static boolean hasNonTrivialBytecode(MethodEntry method) {
-        com.tonic.parser.attribute.CodeAttribute code = method.getCodeAttribute();
+        com.tonic.yabr.parser.attribute.CodeAttribute code = method.getCodeAttribute();
         if (code == null) {
             return false;
         }
@@ -848,7 +848,7 @@ final class StructuredBodyEmitter {
         };
     }
 
-    private static boolean isIncDec(com.tonic.analysis.source.ast.expr.UnaryOperator op) {
+    private static boolean isIncDec(com.tonic.yabr.analysis.source.ast.expr.UnaryOperator op) {
         return switch (op) {
             case PRE_INC, PRE_DEC, POST_INC, POST_DEC -> true;
             default -> false;
@@ -965,7 +965,7 @@ final class StructuredBodyEmitter {
             }
         }
         if (e instanceof UnaryExpr u
-                && u.getOperator() == com.tonic.analysis.source.ast.expr.UnaryOperator.NOT) {
+                && u.getOperator() == com.tonic.yabr.analysis.source.ast.expr.UnaryOperator.NOT) {
             Expression operand = u.getOperand();
             // Negating an int operand's != 0 bridge is just == 0; avoid the !((x) != 0) double-negation.
             return isBoolNative(operand) ? "!(" + condition(operand) + ")" : atom(operand) + " == 0";
@@ -985,7 +985,7 @@ final class StructuredBodyEmitter {
         }
         return e instanceof InstanceOfExpr
                 || (e instanceof UnaryExpr u
-                        && u.getOperator() == com.tonic.analysis.source.ast.expr.UnaryOperator.NOT);
+                        && u.getOperator() == com.tonic.yabr.analysis.source.ast.expr.UnaryOperator.NOT);
     }
 
     private boolean isReference(Expression e) {
@@ -1106,13 +1106,13 @@ final class StructuredBodyEmitter {
      */
     private String lambdaSite(String implMethodKey, String ifaceInternal) {
         String key = StructuredRecovery.siteKey(implMethodKey, ifaceInternal);
-        com.tonic.analysis.ssa.ir.InvokeInstruction site = recovered.indySites().get(key);
+        com.tonic.yabr.analysis.ssa.ir.InvokeInstruction site = recovered.indySites().get(key);
         if (site == null) {
             throw new UnsupportedBodyException("structured: lambda site not correlated: " + key);
         }
         LambdaExpander.Expansion expansion = lambdaExpander.expand(site, currentClass);
         List<String> paramDescs = TypeMapper.splitParams(site.getDescriptor());
-        List<com.tonic.analysis.ssa.value.Value> args = site.getMethodArguments();
+        List<com.tonic.yabr.analysis.ssa.value.Value> args = site.getMethodArguments();
         if (args.size() != paramDescs.size()) {
             throw new UnsupportedBodyException("structured: captured argument count mismatch");
         }
@@ -1126,18 +1126,18 @@ final class StructuredBodyEmitter {
         return "new " + expansion.fqcn() + "(" + sb + ")";
     }
 
-    private String capturedArg(String paramDesc, com.tonic.analysis.ssa.value.Value value) {
+    private String capturedArg(String paramDesc, com.tonic.yabr.analysis.ssa.value.Value value) {
         String sourceDesc = value.getType() == null ? null : value.getType().getDescriptor();
         String raw;
-        if (value instanceof com.tonic.analysis.ssa.value.Constant constant) {
+        if (value instanceof com.tonic.yabr.analysis.ssa.value.Constant constant) {
             raw = ConstRenderer.render(constant);
         } else if (value instanceof SSAValue ssa
-                && ssa.getDefinition() instanceof com.tonic.analysis.ssa.ir.ConstantInstruction constDef) {
+                && ssa.getDefinition() instanceof com.tonic.yabr.analysis.ssa.ir.ConstantInstruction constDef) {
             raw = ConstRenderer.render(constDef.getConstant());
         } else if (value instanceof SSAValue ssa && paramNames.containsKey(ssa)) {
             raw = paramNames.get(ssa);
         } else if (value instanceof SSAValue fieldSsa
-                && fieldSsa.getDefinition() instanceof com.tonic.analysis.ssa.ir.FieldAccessInstruction fa
+                && fieldSsa.getDefinition() instanceof com.tonic.yabr.analysis.ssa.ir.FieldAccessInstruction fa
                 && fa.isStatic()) {
             // Bound method-ref receiver that is a static field (e.g. System.out::println): render the
             // field access directly rather than expecting a scoped recovered local.
@@ -1373,7 +1373,7 @@ final class StructuredBodyEmitter {
         }
         CsType target = naming.typeMapper().computeType(targetDesc);
         return reconciler.cast(target,
-                sourceDesc == null ? null : com.tonic.analysis.ssa.type.IRType.fromDescriptor(sourceDesc),
+                sourceDesc == null ? null : com.tonic.yabr.analysis.ssa.type.IRType.fromDescriptor(sourceDesc),
                 operand);
     }
 
@@ -1454,7 +1454,7 @@ final class StructuredBodyEmitter {
      * ambiguous. Only reference arguments (subtyping) can be ambiguous this way.
      */
     private boolean isOverloadAmbiguous(String owner, String name, List<String> paramDescs, int i, Expression arg) {
-        List<com.tonic.parser.MethodEntry> overloads = naming.methodsNamed(owner, name);
+        List<com.tonic.yabr.parser.MethodEntry> overloads = naming.methodsNamed(owner, name);
         if (overloads.size() < 2) {
             return false;
         }
@@ -1464,7 +1464,7 @@ final class StructuredBodyEmitter {
         }
         CsType argType = naming.typeMapper().storageType(argDesc);
         int matches = 0;
-        for (com.tonic.parser.MethodEntry m : overloads) {
+        for (com.tonic.yabr.parser.MethodEntry m : overloads) {
             List<String> params = TypeMapper.splitParams(m.getDesc());
             if (params.size() != paramDescs.size() || i >= params.size() || !params.get(i).startsWith("L")) {
                 continue;

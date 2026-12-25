@@ -1,17 +1,17 @@
 package com.tonic.j2cs.emit;
 
-import com.tonic.analysis.ssa.ir.BootstrapMethodInfo;
-import com.tonic.analysis.ssa.ir.InvokeInstruction;
-import com.tonic.analysis.ssa.value.Constant;
-import com.tonic.analysis.ssa.value.MethodHandleConstant;
-import com.tonic.analysis.ssa.value.MethodTypeConstant;
+import com.tonic.yabr.analysis.ssa.ir.BootstrapMethodInfo;
+import com.tonic.yabr.analysis.ssa.ir.InvokeInstruction;
+import com.tonic.yabr.analysis.ssa.value.Constant;
+import com.tonic.yabr.analysis.ssa.value.MethodHandleConstant;
+import com.tonic.yabr.analysis.ssa.value.MethodTypeConstant;
 import com.tonic.j2cs.naming.CsNamer;
 import com.tonic.j2cs.naming.MemberNamer;
 import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.naming.Resolved;
 import com.tonic.j2cs.shims.ShimTarget;
 import com.tonic.j2cs.types.TypeMapper;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.util.Modifiers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

@@ -5,9 +5,9 @@ import com.tonic.j2cs.shims.ShimRegistry;
 import com.tonic.j2cs.shims.ShimTarget;
 import com.tonic.j2cs.types.CsType;
 import com.tonic.j2cs.types.TypeMapper;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.util.Modifiers;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -454,7 +454,7 @@ public final class NamingContext {
         String constantDesc = "L" + enumInternal + ";";
         Map<String, Integer> ordinals = new LinkedHashMap<>();
         int ordinal = 0;
-        for (com.tonic.parser.FieldEntry field : cf.getFields()) {
+        for (com.tonic.yabr.parser.FieldEntry field : cf.getFields()) {
             if (Modifiers.isStatic(field.getAccess()) && constantDesc.equals(field.getDesc())) {
                 ordinals.put(field.getName(), ordinal++);
             }

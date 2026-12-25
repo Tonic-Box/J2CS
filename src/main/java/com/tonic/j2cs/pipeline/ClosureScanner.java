@@ -1,20 +1,20 @@
 package com.tonic.j2cs.pipeline;
 
-import com.tonic.analysis.ssa.cfg.IRBlock;
-import com.tonic.analysis.ssa.ir.IRInstruction;
-import com.tonic.analysis.ssa.ir.InvokeInstruction;
-import com.tonic.analysis.ssa.ir.InvokeType;
-import com.tonic.analysis.ssa.ir.NewArrayInstruction;
-import com.tonic.analysis.ssa.ir.TypeCheckInstruction;
-import com.tonic.analysis.ssa.value.Constant;
-import com.tonic.analysis.ssa.value.MethodHandleConstant;
-import com.tonic.analysis.ssa.value.MethodTypeConstant;
+import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
+import com.tonic.yabr.analysis.ssa.ir.IRInstruction;
+import com.tonic.yabr.analysis.ssa.ir.InvokeInstruction;
+import com.tonic.yabr.analysis.ssa.ir.InvokeType;
+import com.tonic.yabr.analysis.ssa.ir.NewArrayInstruction;
+import com.tonic.yabr.analysis.ssa.ir.TypeCheckInstruction;
+import com.tonic.yabr.analysis.ssa.value.Constant;
+import com.tonic.yabr.analysis.ssa.value.MethodHandleConstant;
+import com.tonic.yabr.analysis.ssa.value.MethodTypeConstant;
 import com.tonic.j2cs.model.LoweredMethod;
 import com.tonic.j2cs.model.MethodPlan;
 import com.tonic.j2cs.model.SlotDecl;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.FieldEntry;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.FieldEntry;
+import com.tonic.yabr.parser.MethodEntry;
 import java.util.Map;
 import java.util.Set;
 
@@ -50,7 +50,7 @@ public final class ClosureScanner {
         for (SlotDecl slot : lowered.slots()) {
             collectFromDescriptor(slot.computeType().getDescriptor(), out);
         }
-        for (com.tonic.analysis.ssa.cfg.ExceptionHandler handler : lowered.ir().getExceptionHandlers()) {
+        for (com.tonic.yabr.analysis.ssa.cfg.ExceptionHandler handler : lowered.ir().getExceptionHandlers()) {
             if (handler.getCatchType() != null) {
                 out.add(handler.getCatchType().getInternalName());
             }

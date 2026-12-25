@@ -3,8 +3,8 @@ package com.tonic.j2cs.emit;
 import com.tonic.j2cs.naming.CsNamer;
 import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.shims.ShimRegistry;
-import com.tonic.parser.ClassFile;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.util.Modifiers;
 import java.util.Set;
 
 /**

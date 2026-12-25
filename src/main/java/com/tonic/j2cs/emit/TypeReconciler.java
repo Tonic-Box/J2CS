@@ -1,6 +1,6 @@
 package com.tonic.j2cs.emit;
 
-import com.tonic.analysis.ssa.type.IRType;
+import com.tonic.yabr.analysis.ssa.type.IRType;
 import com.tonic.j2cs.naming.CsNamer;
 import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.types.Coercions;

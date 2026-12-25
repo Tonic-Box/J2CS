@@ -1,13 +1,13 @@
 package com.tonic.j2cs.frontend;
 
-import com.tonic.analysis.ssa.cfg.ExceptionHandler;
-import com.tonic.analysis.ssa.cfg.IRBlock;
-import com.tonic.analysis.ssa.cfg.IRMethod;
-import com.tonic.analysis.ssa.ir.PhiInstruction;
-import com.tonic.analysis.ssa.type.IRType;
-import com.tonic.analysis.ssa.type.ReferenceType;
-import com.tonic.analysis.ssa.value.SSAValue;
-import com.tonic.analysis.ssa.value.Value;
+import com.tonic.yabr.analysis.ssa.cfg.ExceptionHandler;
+import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
+import com.tonic.yabr.analysis.ssa.cfg.IRMethod;
+import com.tonic.yabr.analysis.ssa.ir.PhiInstruction;
+import com.tonic.yabr.analysis.ssa.type.IRType;
+import com.tonic.yabr.analysis.ssa.type.ReferenceType;
+import com.tonic.yabr.analysis.ssa.value.SSAValue;
+import com.tonic.yabr.analysis.ssa.value.Value;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;

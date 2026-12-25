@@ -1,11 +1,11 @@
 package com.tonic.j2cs.emit;
 
-import com.tonic.analysis.ssa.ir.FieldAccessInstruction;
-import com.tonic.analysis.ssa.ir.InvokeInstruction;
-import com.tonic.analysis.ssa.ir.InvokeType;
-import com.tonic.analysis.ssa.type.IRType;
-import com.tonic.analysis.ssa.value.SSAValue;
-import com.tonic.analysis.ssa.value.Value;
+import com.tonic.yabr.analysis.ssa.ir.FieldAccessInstruction;
+import com.tonic.yabr.analysis.ssa.ir.InvokeInstruction;
+import com.tonic.yabr.analysis.ssa.ir.InvokeType;
+import com.tonic.yabr.analysis.ssa.type.IRType;
+import com.tonic.yabr.analysis.ssa.value.SSAValue;
+import com.tonic.yabr.analysis.ssa.value.Value;
 import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.types.CsType;
 import com.tonic.j2cs.types.TypeMapper;

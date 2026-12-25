@@ -1,8 +1,8 @@
 package com.tonic.j2cs.model;
 
-import com.tonic.analysis.ssa.cfg.IRBlock;
-import com.tonic.analysis.ssa.cfg.IRMethod;
-import com.tonic.analysis.ssa.value.SSAValue;
+import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
+import com.tonic.yabr.analysis.ssa.cfg.IRMethod;
+import com.tonic.yabr.analysis.ssa.value.SSAValue;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

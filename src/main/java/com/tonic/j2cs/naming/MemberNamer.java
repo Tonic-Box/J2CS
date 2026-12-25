@@ -2,10 +2,10 @@ package com.tonic.j2cs.naming;
 
 import com.tonic.j2cs.types.CsType;
 import com.tonic.j2cs.types.TypeMapper;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.FieldEntry;
-import com.tonic.parser.MethodEntry;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.FieldEntry;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.util.Modifiers;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;

@@ -1,13 +1,13 @@
 package com.tonic.j2cs.emit;
 
-import com.tonic.analysis.ssa.value.ClassConstant;
-import com.tonic.analysis.ssa.value.Constant;
-import com.tonic.analysis.ssa.value.DoubleConstant;
-import com.tonic.analysis.ssa.value.FloatConstant;
-import com.tonic.analysis.ssa.value.IntConstant;
-import com.tonic.analysis.ssa.value.LongConstant;
-import com.tonic.analysis.ssa.value.NullConstant;
-import com.tonic.analysis.ssa.value.StringConstant;
+import com.tonic.yabr.analysis.ssa.value.ClassConstant;
+import com.tonic.yabr.analysis.ssa.value.Constant;
+import com.tonic.yabr.analysis.ssa.value.DoubleConstant;
+import com.tonic.yabr.analysis.ssa.value.FloatConstant;
+import com.tonic.yabr.analysis.ssa.value.IntConstant;
+import com.tonic.yabr.analysis.ssa.value.LongConstant;
+import com.tonic.yabr.analysis.ssa.value.NullConstant;
+import com.tonic.yabr.analysis.ssa.value.StringConstant;
 
 /**
  * Renders IR constants as C# expressions. A finite float/double is emitted as its shortest decimal

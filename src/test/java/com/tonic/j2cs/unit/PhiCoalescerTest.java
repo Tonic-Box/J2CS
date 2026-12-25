@@ -1,18 +1,18 @@
 package com.tonic.j2cs.unit;
 
-import com.tonic.analysis.ssa.cfg.IRBlock;
-import com.tonic.analysis.ssa.cfg.IRMethod;
-import com.tonic.analysis.ssa.ir.IRInstruction;
-import com.tonic.analysis.ssa.lower.CopyInfo;
-import com.tonic.analysis.ssa.value.SSAValue;
+import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
+import com.tonic.yabr.analysis.ssa.cfg.IRMethod;
+import com.tonic.yabr.analysis.ssa.ir.IRInstruction;
+import com.tonic.yabr.analysis.ssa.lower.CopyInfo;
+import com.tonic.yabr.analysis.ssa.value.SSAValue;
 import com.tonic.j2cs.frontend.IrLifter;
 import com.tonic.j2cs.harness.JavacHelper;
 import com.tonic.j2cs.model.LoweredMethod;
 import com.tonic.j2cs.model.MethodPlan;
 import com.tonic.j2cs.types.TypeMapper;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.ClassPool;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.ClassPool;
+import com.tonic.yabr.parser.MethodEntry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

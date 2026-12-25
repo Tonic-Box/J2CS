@@ -5,8 +5,8 @@ import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.naming.Resolved;
 import com.tonic.j2cs.naming.ResolvedField;
 import com.tonic.j2cs.types.TypeMapper;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.ClassPool;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.ClassPool;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

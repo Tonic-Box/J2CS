@@ -2,9 +2,9 @@ package com.tonic.j2cs.frontend;
 
 import com.tonic.j2cs.J2csException;
 import com.tonic.j2cs.bootstrap.BootstrapPolicy;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.ClassPool;
-import com.tonic.parser.constpool.ClassRefItem;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.ClassPool;
+import com.tonic.yabr.parser.constpool.ClassRefItem;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;

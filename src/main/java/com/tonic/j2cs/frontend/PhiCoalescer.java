@@ -1,15 +1,15 @@
 package com.tonic.j2cs.frontend;
 
-import com.tonic.analysis.ssa.cfg.ExceptionHandler;
-import com.tonic.analysis.ssa.cfg.IRBlock;
-import com.tonic.analysis.ssa.cfg.IRMethod;
-import com.tonic.analysis.ssa.ir.CopyInstruction;
-import com.tonic.analysis.ssa.ir.PhiInstruction;
-import com.tonic.analysis.ssa.ir.IRInstruction;
-import com.tonic.analysis.ssa.lower.CopyInfo;
-import com.tonic.analysis.ssa.type.IRType;
-import com.tonic.analysis.ssa.value.SSAValue;
-import com.tonic.analysis.ssa.value.Value;
+import com.tonic.yabr.analysis.ssa.cfg.ExceptionHandler;
+import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
+import com.tonic.yabr.analysis.ssa.cfg.IRMethod;
+import com.tonic.yabr.analysis.ssa.ir.CopyInstruction;
+import com.tonic.yabr.analysis.ssa.ir.PhiInstruction;
+import com.tonic.yabr.analysis.ssa.ir.IRInstruction;
+import com.tonic.yabr.analysis.ssa.lower.CopyInfo;
+import com.tonic.yabr.analysis.ssa.type.IRType;
+import com.tonic.yabr.analysis.ssa.value.SSAValue;
+import com.tonic.yabr.analysis.ssa.value.Value;
 import com.tonic.j2cs.J2csException;
 import com.tonic.j2cs.model.LoweredMethod;
 import com.tonic.j2cs.model.SlotDecl;

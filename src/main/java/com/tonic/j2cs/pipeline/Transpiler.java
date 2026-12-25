@@ -10,7 +10,7 @@ import com.tonic.j2cs.emit.ReflectionMetadataEmitter;
 import com.tonic.j2cs.emit.SyntheticClasses;
 import com.tonic.j2cs.emit.StubEmitter;
 import com.tonic.j2cs.emit.UsingRewriter;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.util.Modifiers;
 import com.tonic.j2cs.frontend.BootstrapLoader;
 import com.tonic.j2cs.frontend.InputLoader;
 import com.tonic.j2cs.frontend.IrLifter;
@@ -27,8 +27,8 @@ import com.tonic.j2cs.report.TranspileReport;
 import com.tonic.j2cs.shims.ShimRegistry;
 import com.tonic.j2cs.structured.StructuredEmission;
 import com.tonic.j2cs.types.TypeMapper;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -162,13 +162,13 @@ public final class Transpiler {
             if (!hasSwitchMap) {
                 continue;
             }
-            List<com.tonic.analysis.ssa.cfg.IRMethod> methods = new ArrayList<>();
+            List<com.tonic.yabr.analysis.ssa.cfg.IRMethod> methods = new ArrayList<>();
             for (MethodEntry method : cf.getMethods()) {
                 if (method.getName().equals("<clinit>") && method.getCodeAttribute() != null) {
-                    methods.add(new com.tonic.analysis.ssa.SSA(cf.getConstPool()).lift(method));
+                    methods.add(new com.tonic.yabr.analysis.ssa.SSA(cf.getConstPool()).lift(method));
                 }
             }
-            com.tonic.analysis.source.recovery.SwitchMapAnalyzer.analyzeClass(
+            com.tonic.yabr.analysis.source.recovery.SwitchMapAnalyzer.analyzeClass(
                     cf.getClassName(), cf.getFields(), methods);
         }
     }

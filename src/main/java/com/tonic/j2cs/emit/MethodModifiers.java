@@ -3,8 +3,8 @@ package com.tonic.j2cs.emit;
 import com.tonic.j2cs.naming.MemberNamer;
 import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.shims.ShimRegistry;
-import com.tonic.parser.MethodEntry;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.util.Modifiers;
 
 /**
  * C# modifier prefix for an emitted class method. Readability is a non-goal, so the rule is

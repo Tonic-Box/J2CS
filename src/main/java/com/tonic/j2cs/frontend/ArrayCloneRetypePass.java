@@ -1,11 +1,11 @@
 package com.tonic.j2cs.frontend;
 
-import com.tonic.analysis.ssa.cfg.IRBlock;
-import com.tonic.analysis.ssa.cfg.IRMethod;
-import com.tonic.analysis.ssa.ir.IRInstruction;
-import com.tonic.analysis.ssa.ir.InvokeInstruction;
-import com.tonic.analysis.ssa.ir.TypeCheckInstruction;
-import com.tonic.analysis.ssa.value.SSAValue;
+import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
+import com.tonic.yabr.analysis.ssa.cfg.IRMethod;
+import com.tonic.yabr.analysis.ssa.ir.IRInstruction;
+import com.tonic.yabr.analysis.ssa.ir.InvokeInstruction;
+import com.tonic.yabr.analysis.ssa.ir.TypeCheckInstruction;
+import com.tonic.yabr.analysis.ssa.value.SSAValue;
 import java.util.List;
 
 /**

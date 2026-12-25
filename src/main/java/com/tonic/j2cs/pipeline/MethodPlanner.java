@@ -1,13 +1,13 @@
 package com.tonic.j2cs.pipeline;
 
-import com.tonic.analysis.ssa.cfg.ExceptionHandler;
+import com.tonic.yabr.analysis.ssa.cfg.ExceptionHandler;
 import com.tonic.j2cs.frontend.IrLifter;
 import com.tonic.j2cs.model.LoweredMethod;
 import com.tonic.j2cs.model.MethodPlan;
 import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.shims.ShimRegistry;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 
 /**
  * Produces the emission plan for one method: lift to the lowered SSA form, then demote to

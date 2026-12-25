@@ -1,9 +1,9 @@
 package com.tonic.j2cs.emit;
 
-import com.tonic.analysis.ssa.ir.InvokeInstruction;
-import com.tonic.analysis.ssa.value.Constant;
-import com.tonic.analysis.ssa.value.StringConstant;
-import com.tonic.analysis.ssa.value.Value;
+import com.tonic.yabr.analysis.ssa.ir.InvokeInstruction;
+import com.tonic.yabr.analysis.ssa.value.Constant;
+import com.tonic.yabr.analysis.ssa.value.StringConstant;
+import com.tonic.yabr.analysis.ssa.value.Value;
 import com.tonic.j2cs.types.TypeMapper;
 import java.util.ArrayList;
 import java.util.List;

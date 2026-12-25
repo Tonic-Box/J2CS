@@ -9,7 +9,7 @@ version = "0.1.0"
 repositories {
     mavenLocal()
     maven { url = uri("https://www.jitpack.io") }
-    //mavenCentral()
+    mavenCentral()
 }
 
 java {
@@ -28,7 +28,7 @@ configurations.all {
 
 dependencies {
     //implementation("com.tonic:YABR:1.0.1")
-    implementation("com.github.Tonic-Box:YABR:main-SNAPSHOT")
+    implementation("com.github.Tonic-Box:YABR:69dbb74cc3")
 
     testImplementation(platform("org.junit:junit-bom:5.10.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")

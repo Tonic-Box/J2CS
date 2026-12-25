@@ -1,24 +1,24 @@
 package com.tonic.j2cs.unit;
 
-import com.tonic.analysis.ssa.SSA;
-import com.tonic.analysis.ssa.cfg.ExceptionHandler;
-import com.tonic.analysis.ssa.cfg.IRBlock;
-import com.tonic.analysis.ssa.cfg.IRMethod;
-import com.tonic.analysis.ssa.ir.IRInstruction;
-import com.tonic.analysis.ssa.ir.LoadLocalInstruction;
-import com.tonic.analysis.ssa.ir.StoreLocalInstruction;
-import com.tonic.analysis.ssa.lower.PhiEliminator;
-import com.tonic.analysis.ssa.transform.DeadCodeElimination;
-import com.tonic.analysis.ssa.value.SSAValue;
+import com.tonic.yabr.analysis.ssa.SSA;
+import com.tonic.yabr.analysis.ssa.cfg.ExceptionHandler;
+import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
+import com.tonic.yabr.analysis.ssa.cfg.IRMethod;
+import com.tonic.yabr.analysis.ssa.ir.IRInstruction;
+import com.tonic.yabr.analysis.ssa.ir.LoadLocalInstruction;
+import com.tonic.yabr.analysis.ssa.ir.StoreLocalInstruction;
+import com.tonic.yabr.analysis.ssa.lower.PhiEliminator;
+import com.tonic.yabr.analysis.ssa.transform.DeadCodeElimination;
+import com.tonic.yabr.analysis.ssa.value.SSAValue;
 import com.tonic.j2cs.frontend.HandlerSupport;
 import com.tonic.j2cs.frontend.PhiCoalescer;
 import com.tonic.j2cs.harness.JavacHelper;
 import com.tonic.j2cs.model.LoweredMethod;
 import com.tonic.j2cs.model.SlotDecl;
 import com.tonic.j2cs.types.TypeMapper;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.ClassPool;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.ClassPool;
+import com.tonic.yabr.parser.MethodEntry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

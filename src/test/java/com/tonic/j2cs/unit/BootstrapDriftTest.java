@@ -1,7 +1,7 @@
 package com.tonic.j2cs.unit;
 
 import com.tonic.j2cs.bootstrap.BootstrapPolicy;
-import com.tonic.parser.ClassPool;
+import com.tonic.yabr.parser.ClassPool;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;

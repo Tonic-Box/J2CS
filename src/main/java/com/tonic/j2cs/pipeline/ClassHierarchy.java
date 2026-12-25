@@ -2,8 +2,8 @@ package com.tonic.j2cs.pipeline;
 
 import com.tonic.j2cs.J2csException;
 import com.tonic.j2cs.shims.ShimRegistry;
-import com.tonic.parser.ClassFile;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.util.Modifiers;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;

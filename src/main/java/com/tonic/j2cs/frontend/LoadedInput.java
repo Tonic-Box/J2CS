@@ -1,7 +1,7 @@
 package com.tonic.j2cs.frontend;
 
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.ClassPool;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.ClassPool;
 import java.util.List;
 
 /**

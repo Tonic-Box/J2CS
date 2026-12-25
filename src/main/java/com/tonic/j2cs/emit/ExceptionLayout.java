@@ -1,7 +1,7 @@
 package com.tonic.j2cs.emit;
 
-import com.tonic.analysis.ssa.cfg.ExceptionHandler;
-import com.tonic.analysis.ssa.cfg.IRBlock;
+import com.tonic.yabr.analysis.ssa.cfg.ExceptionHandler;
+import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
 import com.tonic.j2cs.model.LoweredMethod;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

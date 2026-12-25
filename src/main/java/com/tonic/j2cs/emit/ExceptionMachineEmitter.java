@@ -1,8 +1,8 @@
 package com.tonic.j2cs.emit;
 
-import com.tonic.analysis.ssa.cfg.ExceptionHandler;
-import com.tonic.analysis.ssa.cfg.IRBlock;
-import com.tonic.analysis.ssa.value.SSAValue;
+import com.tonic.yabr.analysis.ssa.cfg.ExceptionHandler;
+import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
+import com.tonic.yabr.analysis.ssa.value.SSAValue;
 import com.tonic.j2cs.model.LoweredMethod;
 import com.tonic.j2cs.naming.CsNamer;
 import java.util.List;

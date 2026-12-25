@@ -1,10 +1,10 @@
 package com.tonic.j2cs.frontend;
 
 import com.tonic.j2cs.J2csException;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.ClassPool;
-import com.tonic.parser.MethodEntry;
-import com.tonic.type.AccessFlags;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.ClassPool;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.AccessFlags;
 
 import java.io.IOException;
 import java.io.InputStream;

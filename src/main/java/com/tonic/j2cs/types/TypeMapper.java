@@ -1,6 +1,6 @@
 package com.tonic.j2cs.types;
 
-import com.tonic.analysis.ssa.type.IRType;
+import com.tonic.yabr.analysis.ssa.type.IRType;
 import com.tonic.j2cs.J2csException;
 import com.tonic.j2cs.naming.CsNamer;
 import java.util.ArrayList;
