@@ -1,6 +1,7 @@
 package com.tonic.j2cs.structured;
 
 import com.tonic.j2cs.emit.MethodBodyEmitter;
+import com.tonic.yabr.analysis.source.ast.Completion;
 import com.tonic.yabr.analysis.source.ast.expr.ArrayAccessExpr;
 import com.tonic.yabr.analysis.source.ast.expr.BinaryExpr;
 import com.tonic.yabr.analysis.source.ast.expr.BinaryOperator;
@@ -21,6 +22,7 @@ import com.tonic.yabr.analysis.source.ast.expr.TernaryExpr;
 import com.tonic.yabr.analysis.source.ast.expr.ThisExpr;
 import com.tonic.yabr.analysis.source.ast.expr.UnaryExpr;
 import com.tonic.yabr.analysis.source.ast.expr.VarRefExpr;
+import com.tonic.yabr.analysis.source.ast.stmt.AssertStmt;
 import com.tonic.yabr.analysis.source.ast.stmt.BlockStmt;
 import com.tonic.yabr.analysis.source.ast.stmt.BreakStmt;
 import com.tonic.yabr.analysis.source.ast.stmt.CatchClause;
@@ -40,8 +42,10 @@ import com.tonic.yabr.analysis.source.ast.stmt.ThrowStmt;
 import com.tonic.yabr.analysis.source.ast.stmt.TryCatchStmt;
 import com.tonic.yabr.analysis.source.ast.stmt.VarDeclStmt;
 import com.tonic.yabr.analysis.source.ast.stmt.WhileStmt;
+import com.tonic.yabr.analysis.source.ast.type.PrimitiveSourceType;
 import com.tonic.yabr.analysis.source.ast.type.ReferenceSourceType;
 import com.tonic.yabr.analysis.source.ast.type.SourceType;
+import com.tonic.yabr.analysis.ssa.type.IRType;
 import com.tonic.yabr.analysis.ssa.value.SSAValue;
 import com.tonic.j2cs.emit.CallRenderer;
 import com.tonic.j2cs.emit.ConcatEmitter;
@@ -310,11 +314,30 @@ final class StructuredBodyEmitter {
             } else {
                 w.line("return " + coerced(returnDesc, r.getValue()) + ";");
             }
+        } else if (s instanceof AssertStmt a) {
+            emitAssert(a);
         } else if (s instanceof ThrowStmt t) {
             w.line("throw global::java.lang.JThrow.of(" + expr(t.getException()) + ");");
         } else {
             throw new UnsupportedBodyException("structured: " + s.getClass().getSimpleName());
         }
+    }
+
+    /** An assert tests the flag its class fills from the assertion status, as javac writes it. */
+    private void emitAssert(AssertStmt a) {
+        Expression enabled = not(FieldAccessExpr.staticField(currentClass, "$assertionsDisabled",
+                PrimitiveSourceType.BOOLEAN).withDescriptor("Z"));
+        List<Expression> message = a.getMessage() == null ? List.of() : List.of(a.getMessage());
+        String type = message.isEmpty() ? "" : descOf(a.getMessage().getType());
+        String parameter = type == null || type.startsWith("L") || type.startsWith("[") ? "Ljava/lang/Object;"
+                : type.equals("B") || type.equals("S") ? "I" : type;
+        Expression error = new NewExpr("java/lang/AssertionError", message).withDescriptor("(" + parameter + ")V");
+        stmt(new IfStmt(new BinaryExpr(BinaryOperator.AND, enabled, not(a.getCondition()), PrimitiveSourceType.BOOLEAN),
+                new BlockStmt(List.of(new ThrowStmt(error)))));
+    }
+
+    private static Expression not(Expression e) {
+        return new UnaryExpr(com.tonic.yabr.analysis.source.ast.expr.UnaryOperator.NOT, e, PrimitiveSourceType.BOOLEAN);
     }
 
     /**
@@ -324,7 +347,8 @@ final class StructuredBodyEmitter {
      */
     private void emitTryCatch(TryCatchStmt t) {
         if (!t.getResources().isEmpty()) {
-            throw new UnsupportedBodyException("structured: try-with-resources");
+            scoped(new ResourceDesugaring(this::freshName).desugar(t));
+            return;
         }
         w.open("try");
         scoped(t.getTryBlock());
@@ -533,7 +557,8 @@ final class StructuredBodyEmitter {
     private void emitForEach(ForEachStmt f) {
         String iterableDesc = descOf(f.getIterable().getType());
         if (iterableDesc == null || !iterableDesc.startsWith("[")) {
-            throw new UnsupportedBodyException("structured: for-each over non-array");
+            emitForEachElement(f);
+            return;
         }
         VarDeclStmt var = f.getVariable();
         String elemDesc = descOf(var.getType());
@@ -555,7 +580,33 @@ final class StructuredBodyEmitter {
         });
     }
 
+    /** A for-each over an Iterable drives its iterator (JLS 14.14.2). */
+    private void emitForEachElement(ForEachStmt f) {
+        String owner = require(internalOf(f.getIterable().getType()), "type of the iterable");
+        SourceType iteratorType = new ReferenceSourceType("java/util/Iterator");
+        VarRefExpr iterator = temporary("__it", new MethodCallExpr(f.getIterable(), "iterator", owner, List.of(),
+                false, iteratorType).withDescriptor("()Ljava/util/Iterator;"));
+        Expression hasNext = new MethodCallExpr(iterator, "hasNext", "java/util/Iterator", List.of(), false,
+                PrimitiveSourceType.BOOLEAN).withDescriptor("()Z");
+        Expression next = new MethodCallExpr(iterator, "next", "java/util/Iterator", List.of(), false,
+                new ReferenceSourceType("java/lang/Object")).withDescriptor("()Ljava/lang/Object;");
+        VarDeclStmt var = f.getVariable();
+        Expression element = TypeMapper.isPrimitiveDescriptor(descOf(var.getType())) ? next
+                : new CastExpr(var.getType(), next);
+        emitLoop(f.getLabel(), () -> {
+            w.open("while (" + condition(hasNext) + ")");
+            pushScope();
+            emitVarDecl(new VarDeclStmt(var.getType(), var.getName(), element));
+            stmt(f.getBody());
+            popScope();
+            w.close();
+        });
+    }
+
     private void emitSwitch(SwitchStmt sw) {
+        if (sw.isEnhanced()) {
+            throw new UnsupportedBodyException("structured: pattern switch");
+        }
         boolean enumLabels = sw.getCases().stream().anyMatch(SwitchCase::hasExpressionLabels);
         String selector;
         List<SwitchCase> cases;
@@ -642,23 +693,25 @@ final class StructuredBodyEmitter {
             if (ordinals.isEmpty()) {
                 throw new UnsupportedBodyException("structured: switch case without labels");
             }
-            lowered.add(SwitchCase.of(ordinals, c.statements()).withFallsThrough(c.fallsThrough()));
+            lowered.add(SwitchCase.of(ordinals, c.statements()));
         }
         String selector = calls.shimCall("java/lang/Enum", "ordinal", "()I",
                 receiverOf(sw.getSelector()), "");
         return new LoweredEnumSwitch(selector, lowered, labelNames);
     }
 
+    /**
+     * Closes a C# switch section. A recovered case follows Java's rule: it runs into the next case
+     * unless one of its statements leaves the switch, so only a body that can complete normally
+     * and has a successor needs the explicit jump; every other open end leaves the switch.
+     */
     private void emitCaseTerminator(List<SwitchCase> cases, int i, SwitchCase c) {
         if (endsInTerminator(c.statements())) {
             return;
         }
-        if (!c.fallsThrough()) {
+        if (i + 1 >= cases.size() || !Completion.canCompleteNormally(c.statements())) {
             w.line("break;");
             return;
-        }
-        if (i + 1 >= cases.size()) {
-            throw new UnsupportedBodyException("structured: fall-through on final switch case");
         }
         SwitchCase next = cases.get(i + 1);
         w.line(next.isDefault() ? "goto default;" : "goto case " + next.labels().get(0) + ";");
@@ -860,14 +913,78 @@ final class StructuredBodyEmitter {
     }
 
     private String assignmentText(BinaryExpr assign) {
-        String lhs = lvalue(assign.getLeft());
-        String targetDesc = lvalueDesc(assign.getLeft());
         if (assign.getOperator() == BinaryOperator.ASSIGN) {
-            return lhs + " = " + coerced(targetDesc, assign.getRight());
+            return lvalue(assign.getLeft()) + " = " + coerced(lvalueDesc(assign.getLeft()), assign.getRight());
         }
+        // Java evaluates the target of `a op= b` once and narrows the result back to its type.
+        Expression target = evaluatedOnce(assign.getLeft());
         BinaryOperator base = compoundBase(assign.getOperator());
-        String value = binaryValue(base, lhs, expr(assign.getRight()), targetDesc);
-        return lhs + " = " + value;
+        Expression value = new BinaryExpr(base, target, assign.getRight(),
+                resultType(base, assign.getLeft().getType(), assign.getRight().getType()));
+        return lvalue(target) + " = " + coerced(lvalueDesc(target), value);
+    }
+
+    /** The type `left op right` has in Java before a compound assignment narrows it. */
+    private SourceType resultType(BinaryOperator op, SourceType left, SourceType right) {
+        String l = descOf(left);
+        boolean shift = op == BinaryOperator.SHL || op == BinaryOperator.SHR || op == BinaryOperator.USHR;
+        if (l == null || l.startsWith("L") || l.startsWith("[") || l.equals("Z")) {
+            return left;
+        }
+        String r = shift ? l : descOf(right);
+        for (PrimitiveSourceType wide : List.of(PrimitiveSourceType.DOUBLE, PrimitiveSourceType.FLOAT,
+                PrimitiveSourceType.LONG)) {
+            if (descOf(wide).equals(l) || descOf(wide).equals(r)) {
+                return wide;
+            }
+        }
+        return PrimitiveSourceType.INT;
+    }
+
+    /** An assignment target whose object, array and index can be written twice; what cannot is held in a temp. */
+    private Expression evaluatedOnce(Expression target) {
+        if (target instanceof ArrayAccessExpr access) {
+            // The array is read before the index runs, which may store another one where it was read from.
+            Expression array = isRepeatable(access.getIndex()) || access.getArray() instanceof VarRefExpr
+                    ? held(access.getArray()) : hoisted(access.getArray());
+            return new ArrayAccessExpr(array, held(access.getIndex()), access.getType());
+        }
+        if (target instanceof FieldAccessExpr field && !field.isStatic() && field.getReceiver() != null) {
+            return new FieldAccessExpr(held(field.getReceiver()), field.getFieldName(), field.getOwnerClass(),
+                    false, field.getType()).withDescriptor(field.getDescriptor());
+        }
+        return target;
+    }
+
+    private Expression held(Expression e) {
+        return isRepeatable(e) ? e : hoisted(e);
+    }
+
+    private static boolean isRepeatable(Expression e) {
+        return e.findAll(Expression.class).stream().noneMatch(part -> part instanceof MethodCallExpr
+                || part instanceof NewExpr || part instanceof NewArrayExpr
+                || part instanceof UnaryExpr u && isIncDec(u.getOperator())
+                || part instanceof BinaryExpr b && isAssignOp(b.getOperator()));
+    }
+
+    private Expression hoisted(Expression e) {
+        if (!allowHoist) {
+            throw new UnsupportedBodyException("structured: compound assignment in conditional context");
+        }
+        return temporary("__t", e);
+    }
+
+    private VarRefExpr temporary(String base, Expression e) {
+        String temp = freshName(base);
+        String value = expr(e);
+        declareInScope(temp);
+        names.put(temp, temp);
+        String desc = effectiveDesc(e);
+        if (desc != null) {
+            declaredDesc.put(temp, desc);
+        }
+        w.line("var " + temp + " = " + value + ";");
+        return new VarRefExpr(temp, e.getType());
     }
 
     /**
@@ -935,6 +1052,9 @@ final class StructuredBodyEmitter {
 
     /** Renders in value position: C#-bool results bridge to the int ABI. */
     private String expr(Expression e) {
+        if (e instanceof BinaryExpr b && isAssignOp(b.getOperator())) {
+            return "(" + noHoist(() -> assignmentText(b)) + ")";
+        }
         if (isBoolNative(e)) {
             return "(" + condition(e) + " ? 1 : 0)";
         }
@@ -1349,6 +1469,8 @@ final class StructuredBodyEmitter {
             case NEG -> "unchecked(-(" + expr(u.getOperand()) + "))";
             case POS -> expr(u.getOperand());
             case BNOT -> "~(" + expr(u.getOperand()) + ")";
+            case PRE_INC, PRE_DEC -> u.getOperator().getSymbol() + lvalue(u.getOperand());
+            case POST_INC, POST_DEC -> lvalue(u.getOperand()) + u.getOperator().getSymbol();
             default -> throw new UnsupportedBodyException("structured: unary " + u.getOperator());
         };
     }
@@ -1420,12 +1542,37 @@ final class StructuredBodyEmitter {
         return "(" + MethodBodyEmitter.instanceCheck(expr(i.getExpression()), target) + ")";
     }
 
+    /** Whether a call lists the elements of its last, variable arity parameter instead of passing an array. */
+    private boolean isSpread(List<String> paramDescs, List<Expression> args) {
+        int last = paramDescs.size() - 1;
+        if (last < 0 || !paramDescs.get(last).startsWith("[") || args.size() < last) {
+            return false;
+        }
+        if (args.size() != paramDescs.size()) {
+            return true;
+        }
+        String given = isNullLiteral(args.get(last)) ? null : effectiveDesc(args.get(last));
+        return given != null && dimensions(given) < dimensions(paramDescs.get(last));
+    }
+
+    private static int dimensions(String desc) {
+        return desc.lastIndexOf('[') + 1;
+    }
+
     private String arguments(String methodDesc, List<Expression> args) {
         return arguments(null, null, methodDesc, args);
     }
 
     private String arguments(String owner, String name, String methodDesc, List<Expression> args) {
         List<String> paramDescs = TypeMapper.splitParams(methodDesc);
+        if (isSpread(paramDescs, args)) {
+            int last = paramDescs.size() - 1;
+            SourceType array = SourceType.fromIRType(IRType.fromDescriptor(paramDescs.get(last)));
+            SourceType element = SourceType.fromIRType(IRType.fromDescriptor(paramDescs.get(last).substring(1)));
+            List<Expression> packed = new ArrayList<>(args.subList(0, last));
+            packed.add(NewArrayExpr.withInit(element, new ArrayInitExpr(args.subList(last, args.size()), array)));
+            args = packed;
+        }
         if (args.size() != paramDescs.size()) {
             throw new UnsupportedBodyException("structured: argument count mismatch for " + methodDesc);
         }

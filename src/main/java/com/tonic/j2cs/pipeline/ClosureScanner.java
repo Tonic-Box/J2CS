@@ -32,7 +32,9 @@ public final class ClosureScanner {
     public static void collectReferencedTypes(ClassFile classFile,
                                               Map<MethodEntry, MethodPlan> plans,
                                               Set<String> out) {
-        out.add(classFile.getSuperClassName());
+        if (classFile.getSuperClassName() != null) {
+            out.add(classFile.getSuperClassName());
+        }
         out.addAll(classFile.getInterfaceNames());
         for (FieldEntry field : classFile.getFields()) {
             collectFromDescriptor(field.getDesc(), out);

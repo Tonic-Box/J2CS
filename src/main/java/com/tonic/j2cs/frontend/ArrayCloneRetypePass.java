@@ -45,7 +45,7 @@ public final class ArrayCloneRetypePass implements IrPass {
                         || !cast.getTargetType().isArray()) {
                     continue;
                 }
-                SSAValue retyped = new SSAValue(cast.getTargetType());
+                SSAValue retyped = new SSAValue(ir, cast.getTargetType());
                 retyped.setDefinition(invoke);
                 invoke.setResult(retyped);
                 result.replaceAllUsesWith(retyped);

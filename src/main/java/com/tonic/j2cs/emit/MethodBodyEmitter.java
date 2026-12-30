@@ -488,13 +488,35 @@ public final class MethodBodyEmitter implements IRVisitor<Void> {
         return null;
     }
 
+    /**
+     * A read of a JVM local slot that a handler observes: copies the slot standing for that local
+     * into the result, coerced from the slot's declared type.
+     */
     @Override
     public Void visitLoadLocal(LoadLocalInstruction instr) {
-        throw new UnsupportedBodyException("unexpected load-local artifact");
+        int local = localSlot(instr, instr.getLocalIndex());
+        SSAValue result = instr.getResult();
+        Integer slot = lowered.slotOf().get(result);
+        if (slot == null) {
+            throw new UnsupportedBodyException("result v" + result.getId() + " has no slot");
+        }
+        w.line("s" + slot + " = " + reconciler.coerce(slotCs.get(slot), slotIr.get(local), "s" + local) + ";");
+        return null;
     }
 
+    /** A store to a JVM local slot that a handler observes: writes the slot standing for that local. */
     @Override
     public Void visitStoreLocal(StoreLocalInstruction instr) {
-        throw new UnsupportedBodyException("unexpected store-local artifact");
+        int local = localSlot(instr, instr.getLocalIndex());
+        w.line("s" + local + " = " + storageAdjusted(slotCs.get(local), instr.getValue()) + ";");
+        return null;
+    }
+
+    private int localSlot(IRInstruction access, int localIndex) {
+        Integer slot = lowered.localSlotOf().get(access);
+        if (slot == null) {
+            throw new UnsupportedBodyException("access to local " + localIndex + " has no slot");
+        }
+        return slot;
     }
 }

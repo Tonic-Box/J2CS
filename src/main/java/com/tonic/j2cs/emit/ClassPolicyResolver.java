@@ -4,7 +4,7 @@ import com.tonic.j2cs.naming.CsNamer;
 import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.shims.ShimRegistry;
 import com.tonic.yabr.parser.ClassFile;
-import com.tonic.yabr.util.Modifiers;
+import com.tonic.yabr.type.AccessFlags;
 import java.util.Set;
 
 /**
@@ -29,7 +29,7 @@ final class ClassPolicyResolver {
     ClassPolicy resolve(ClassFile classFile) {
         String internalName = classFile.getClassName();
         String reason = naming.classUnsupportedReason(internalName);
-        if (Modifiers.isInterface(classFile.getAccess())) {
+        if (AccessFlags.isInterface(classFile.getAccess())) {
             return new ClassPolicy("", reason);
         }
         if (internalName.equals(OBJECT_INTERNAL)) {

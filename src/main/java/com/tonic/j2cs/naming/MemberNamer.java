@@ -5,7 +5,7 @@ import com.tonic.j2cs.types.TypeMapper;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.FieldEntry;
 import com.tonic.yabr.parser.MethodEntry;
-import com.tonic.yabr.util.Modifiers;
+import com.tonic.yabr.type.AccessFlags;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -90,8 +90,8 @@ public final class MemberNamer {
             }
             String inherited = inheritedAssignments.get(key);
             if (inherited == null
-                    || Modifiers.isPrivate(method.getAccess())
-                    || Modifiers.isStatic(method.getAccess())) {
+                    || AccessFlags.isPrivate(method.getAccess())
+                    || AccessFlags.isStatic(method.getAccess())) {
                 continue;
             }
             methodNames.put(key, inherited);
@@ -149,7 +149,7 @@ public final class MemberNamer {
         Map<String, String> merged = new LinkedHashMap<>(inheritedAssignments);
         for (Map.Entry<String, String> entry : methodNames.entrySet()) {
             Integer access = methodAccess.get(entry.getKey());
-            if (access != null && !Modifiers.isPrivate(access) && !Modifiers.isStatic(access)) {
+            if (access != null && !AccessFlags.isPrivate(access) && !AccessFlags.isStatic(access)) {
                 merged.put(entry.getKey(), entry.getValue());
             }
         }

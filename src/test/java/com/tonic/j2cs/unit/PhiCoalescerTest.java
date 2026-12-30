@@ -125,7 +125,7 @@ class PhiCoalescerTest {
         Files.move(src, renamed);
         Path classes = dir.resolve("classes-" + tag);
         JavacHelper.compile(List.of(renamed), classes);
-        ClassPool pool = new ClassPool(true);
+        ClassPool pool = new ClassPool();
         try (InputStream in = Files.newInputStream(classes.resolve(className + ".class"))) {
             return pool.loadClass(in);
         }

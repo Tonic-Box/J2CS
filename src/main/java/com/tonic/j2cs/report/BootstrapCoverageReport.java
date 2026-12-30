@@ -51,7 +51,7 @@ public final class BootstrapCoverageReport {
     }
 
     public String analyze(List<String> fqcns) {
-        ClassPool pool = new ClassPool(true);
+        ClassPool pool = new ClassPool();
         List<ClassFile> classes = new BootstrapLoader().load(pool, fqcns);
         TypeMapper types = new TypeMapper();
         ClassHierarchy hierarchy = new ClassHierarchy(classes);
@@ -141,7 +141,9 @@ public final class BootstrapCoverageReport {
 
     private Set<String> referencedTypes(ClassFile cf) {
         Set<String> refs = new TreeSet<>();
-        refs.add(cf.getSuperClassName());
+        if (cf.getSuperClassName() != null) {
+            refs.add(cf.getSuperClassName());
+        }
         refs.addAll(cf.getInterfaceNames());
         cf.getConstPool().getItems().forEach(item -> {
             if (item instanceof ClassRefItem classRef) {

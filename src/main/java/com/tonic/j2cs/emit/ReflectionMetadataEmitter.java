@@ -70,7 +70,7 @@ public final class ReflectionMetadataEmitter {
             }
             emitMethod(w, types, fqcn, method, csName, annotations.arrayExpr(method.getAttributes(), pool));
         }
-        boolean isAbstract = com.tonic.yabr.util.Modifiers.isAbstract(classFile.getAccess());
+        boolean isAbstract = com.tonic.yabr.type.AccessFlags.isAbstract(classFile.getAccess());
         for (MethodEntry ctor : classFile.getConstructors()) {
             emitConstructor(w, types, fqcn, ctor, isAbstract);
         }
@@ -80,7 +80,7 @@ public final class ReflectionMetadataEmitter {
 
     private void emitField(CsWriter w, TypeMapper types, String fqcn, FieldEntry field, String csName, String annoExpr) {
         String desc = field.getDesc();
-        boolean isStatic = com.tonic.yabr.util.Modifiers.isStatic(field.getAccess());
+        boolean isStatic = com.tonic.yabr.type.AccessFlags.isStatic(field.getAccess());
         String ref = (isStatic ? fqcn : "((" + fqcn + ")__o)") + "." + csName;
         String getter;
         String setter;
@@ -103,7 +103,7 @@ public final class ReflectionMetadataEmitter {
         String desc = method.getDesc();
         List<String> params = TypeMapper.splitParams(desc);
         String ret = TypeMapper.returnDescriptor(desc);
-        boolean isStatic = com.tonic.yabr.util.Modifiers.isStatic(method.getAccess());
+        boolean isStatic = com.tonic.yabr.type.AccessFlags.isStatic(method.getAccess());
         String receiver = isStatic ? fqcn : "((" + fqcn + ")__o)";
 
         String invoker;

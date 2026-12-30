@@ -12,7 +12,6 @@ import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.FieldEntry;
 import com.tonic.yabr.parser.MethodEntry;
 import com.tonic.yabr.type.AccessFlags;
-import com.tonic.yabr.util.Modifiers;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -45,7 +44,7 @@ public final class ClassEmitter {
         String csClassName = CsNamer.classNameOf(internalName);
         MemberNamer namer = naming.namerOf(internalName);
         TypeMapper types = naming.typeMapper();
-        boolean isInterface = Modifiers.isInterface(classFile.getAccess());
+        boolean isInterface = AccessFlags.isInterface(classFile.getAccess());
         ClassPolicyResolver.ClassPolicy policy = policyResolver.resolve(classFile);
 
         CsWriter w = new CsWriter();
@@ -58,7 +57,7 @@ public final class ClassEmitter {
             }
         } else {
             String accessPrefix = naming.isBootstrapped(internalName) ? "public " : "internal ";
-            String abstractPrefix = Modifiers.isAbstract(classFile.getAccess()) ? "abstract " : "";
+            String abstractPrefix = AccessFlags.isAbstract(classFile.getAccess()) ? "abstract " : "";
             String partialPrefix = naming.isBootstrapped(internalName) ? "partial " : "";
             String heritage = policy.unsupportedReason() != null
                     ? " : " + policy.baseFqcn()
@@ -96,7 +95,7 @@ public final class ClassEmitter {
             w.line();
             emitMethod(w, classFile, csClassName, method, plan, namer, types, isInterface);
         }
-        if (!isInterface && Modifiers.isAbstract(classFile.getAccess()) && policy.unsupportedReason() == null) {
+        if (!isInterface && AccessFlags.isAbstract(classFile.getAccess()) && policy.unsupportedReason() == null) {
             for (NamingContext.AbstractMethodDecl decl : naming.unimplementedInterfaceMethods(internalName)) {
                 w.line();
                 w.line("public abstract " + types.returnType(decl.desc()).csText() + " "
@@ -126,7 +125,7 @@ public final class ClassEmitter {
                             MethodPlan plan, MemberNamer namer, TypeMapper types, boolean isInterface) {
         String name = method.getName();
         String desc = method.getDesc();
-        if (!isInterface && Modifiers.isNative(method.getAccess())) {
+        if (!isInterface && AccessFlags.isNative(method.getAccess())) {
             emitNativeMethod(w, classFile, method, namer, types);
             return;
         }
@@ -143,7 +142,7 @@ public final class ClassEmitter {
                     ? interfacePrefix(method)
                     : MethodModifiers.prefixFor(naming, classFile.getClassName(), method);
             CsType returnType = types.returnType(desc);
-            if (Modifiers.isAbstract(method.getAccess())) {
+            if (AccessFlags.isAbstract(method.getAccess())) {
                 w.line(prefix + returnType.csText() + " " + namer.methodName(method)
                         + "(" + paramList(desc, types) + ");");
                 return;
@@ -167,9 +166,9 @@ public final class ClassEmitter {
         }
         w.close();
         if (isInterface && !name.equals("<init>") && !name.equals("<clinit>")
-                && !Modifiers.isAbstract(method.getAccess())
-                && !Modifiers.isStatic(method.getAccess())
-                && !Modifiers.isPrivate(method.getAccess())) {
+                && !AccessFlags.isAbstract(method.getAccess())
+                && !AccessFlags.isStatic(method.getAccess())
+                && !AccessFlags.isPrivate(method.getAccess())) {
             emitInterfaceOverrideBridges(w, classFile, method, namer, types);
         }
     }
@@ -320,7 +319,7 @@ public final class ClassEmitter {
         w.open("if (" + field + " == null)");
         w.line(field + " = (" + fnPtrType + ")global::java.lang.J2csNative.Export(" + symbols + ");");
         w.close();
-        String receiver = Modifiers.isStatic(method.getAccess())
+        String receiver = AccessFlags.isStatic(method.getAccess())
                 ? "global::System.IntPtr.Zero"
                 : "global::j2cs.jni.J2csJni.ToHandle(this)";
         StringBuilder call = new StringBuilder(field
@@ -341,7 +340,7 @@ public final class ClassEmitter {
     private static boolean isOverloadedNative(ClassFile classFile, String name) {
         int count = 0;
         for (MethodEntry other : classFile.getMethods()) {
-            if (Modifiers.isNative(other.getAccess()) && other.getName().equals(name)) {
+            if (AccessFlags.isNative(other.getAccess()) && other.getName().equals(name)) {
                 count++;
             }
         }
@@ -424,10 +423,10 @@ public final class ClassEmitter {
         // Private interface members (e.g. a default method's lambda impl) must be internal, not
         // private: the synthetic lambda class calls them through the interface reference and C#
         // forbids that on a private member. Matches the class path (MethodModifiers.prefixFor).
-        if (Modifiers.isPrivate(access)) {
-            return Modifiers.isStatic(access) ? "internal static " : "internal ";
+        if (AccessFlags.isPrivate(access)) {
+            return AccessFlags.isStatic(access) ? "internal static " : "internal ";
         }
-        if (Modifiers.isStatic(access)) {
+        if (AccessFlags.isStatic(access)) {
             return "static ";
         }
         return "";

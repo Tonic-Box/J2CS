@@ -2,10 +2,11 @@ package com.tonic.j2cs.frontend;
 
 import com.tonic.j2cs.J2csException;
 import com.tonic.j2cs.bootstrap.BootstrapPolicy;
+import com.tonic.yabr.exception.MissingClassException;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.ClassPool;
 import com.tonic.yabr.parser.constpool.ClassRefItem;
-import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -46,12 +47,12 @@ public final class BootstrapLoader {
 
     private ClassFile loadOne(ClassPool pool, String internal) {
         ClassFile existing = pool.get(internal);
-        if (existing != null) {
+        if (existing != null && !existing.isLibrary()) {
             return existing;
         }
         try {
-            return pool.loadPlatformClass(internal + ".class");
-        } catch (IOException e) {
+            return pool.loadLibraryClass(internal);
+        } catch (MissingClassException | UncheckedIOException e) {
             throw new J2csException("failed to load JDK class " + internal.replace('/', '.')
                     + ": " + e.getMessage(), e);
         }

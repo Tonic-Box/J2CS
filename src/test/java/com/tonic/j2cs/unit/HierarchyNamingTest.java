@@ -181,7 +181,7 @@ class HierarchyNamingTest {
         Path file = Files.writeString(srcDir.resolve("Fx" + tag + ".java"), source);
         Path classes = dir.resolve("classes-" + tag);
         JavacHelper.compile(List.of(file), classes);
-        ClassPool pool = new ClassPool(true);
+        ClassPool pool = new ClassPool();
         List<ClassFile> result = new ArrayList<>();
         try (Stream<Path> files = Files.list(classes)) {
             for (Path classFile : files.sorted().toList()) {

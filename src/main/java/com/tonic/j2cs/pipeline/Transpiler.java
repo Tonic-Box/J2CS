@@ -10,7 +10,7 @@ import com.tonic.j2cs.emit.ReflectionMetadataEmitter;
 import com.tonic.j2cs.emit.SyntheticClasses;
 import com.tonic.j2cs.emit.StubEmitter;
 import com.tonic.j2cs.emit.UsingRewriter;
-import com.tonic.yabr.util.Modifiers;
+import com.tonic.yabr.type.AccessFlags;
 import com.tonic.j2cs.frontend.BootstrapLoader;
 import com.tonic.j2cs.frontend.InputLoader;
 import com.tonic.j2cs.frontend.IrLifter;
@@ -27,6 +27,7 @@ import com.tonic.j2cs.report.TranspileReport;
 import com.tonic.j2cs.shims.ShimRegistry;
 import com.tonic.j2cs.structured.StructuredEmission;
 import com.tonic.j2cs.types.TypeMapper;
+import com.tonic.yabr.analysis.source.recovery.EnumSwitchMapRegistry;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.MethodEntry;
 import java.nio.file.Path;
@@ -66,11 +67,12 @@ public final class Transpiler {
         MethodPlanner planner = new MethodPlanner(new IrLifter(typeMapper, options.dumpIr()), naming);
         Set<String> interfacePositionStubs = collectInterfacePositionStubs(allClasses, naming);
         SyntheticClasses synthetics = new SyntheticClasses();
+        EnumSwitchMapRegistry enumSwitchMaps = new EnumSwitchMapRegistry();
         StructuredEmission structured = options.classicBodies()
                 ? null
-                : new StructuredEmission(naming, synthetics, report);
+                : new StructuredEmission(naming, synthetics, report, enumSwitchMaps);
         if (structured != null) {
-            registerEnumSwitchMaps(allClasses);
+            registerEnumSwitchMaps(allClasses, enumSwitchMaps);
         }
         ClassEmitter classEmitter = new ClassEmitter(naming, report, interfacePositionStubs, synthetics, structured);
         Map<String, String> genFiles = new LinkedHashMap<>();
@@ -92,7 +94,7 @@ public final class Transpiler {
                 report.classFailed(cf.getClassName(),
                         e.getClass().getSimpleName() + ": " + e.getMessage());
                 genFiles.put(dottedName(cf.getClassName()),
-                        Modifiers.isInterface(cf.getAccess())
+                        AccessFlags.isInterface(cf.getAccess())
                                 ? classStub.emitInterface(cf.getClassName())
                                 : classStub.emit(cf.getClassName()));
             }
@@ -150,26 +152,14 @@ public final class Transpiler {
     }
 
     /**
-     * Populates YABR's enum-switch-map registry from every $SwitchMap$ holder's static
+     * Populates the run's enum-switch-map registry from every $SwitchMap$ holder's static
      * initializer. ClassDecompiler does this itself, but J2CS drives MethodRecoverer directly;
      * without it, enum switches never resolve to constant labels and recovery falls back to a
      * miscompiled ordinal switch.
      */
-    private static void registerEnumSwitchMaps(List<ClassFile> classes) {
+    private static void registerEnumSwitchMaps(List<ClassFile> classes, EnumSwitchMapRegistry enumSwitchMaps) {
         for (ClassFile cf : classes) {
-            boolean hasSwitchMap = cf.getFields().stream()
-                    .anyMatch(f -> f.getName() != null && f.getName().startsWith("$SwitchMap$"));
-            if (!hasSwitchMap) {
-                continue;
-            }
-            List<com.tonic.yabr.analysis.ssa.cfg.IRMethod> methods = new ArrayList<>();
-            for (MethodEntry method : cf.getMethods()) {
-                if (method.getName().equals("<clinit>") && method.getCodeAttribute() != null) {
-                    methods.add(new com.tonic.yabr.analysis.ssa.SSA(cf.getConstPool()).lift(method));
-                }
-            }
-            com.tonic.yabr.analysis.source.recovery.SwitchMapAnalyzer.analyzeClass(
-                    cf.getClassName(), cf.getFields(), methods);
+            com.tonic.yabr.analysis.source.recovery.SwitchMapAnalyzer.analyze(enumSwitchMaps, cf);
         }
     }
 

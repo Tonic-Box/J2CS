@@ -2,6 +2,7 @@ package com.tonic.j2cs.structured;
 
 import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.report.TranspileReport;
+import com.tonic.yabr.analysis.source.recovery.EnumSwitchMapRegistry;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.MethodEntry;
 import java.util.Optional;
@@ -12,12 +13,13 @@ import java.util.Optional;
  */
 public final class StructuredEmission implements com.tonic.j2cs.emit.BodyOverride {
 
-    private final StructuredRecovery recovery = new StructuredRecovery();
+    private final StructuredRecovery recovery;
     private final StructuredBodyEmitter emitter;
     private final TranspileReport report;
 
     public StructuredEmission(NamingContext naming, com.tonic.j2cs.emit.SyntheticClasses synthetics,
-                              TranspileReport report) {
+                              TranspileReport report, EnumSwitchMapRegistry enumSwitchMaps) {
+        this.recovery = new StructuredRecovery(enumSwitchMaps);
         this.emitter = new StructuredBodyEmitter(naming, synthetics);
         this.report = report;
     }

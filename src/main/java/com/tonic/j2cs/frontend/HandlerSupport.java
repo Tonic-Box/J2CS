@@ -3,11 +3,9 @@ package com.tonic.j2cs.frontend;
 import com.tonic.yabr.analysis.ssa.cfg.ExceptionHandler;
 import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
 import com.tonic.yabr.analysis.ssa.cfg.IRMethod;
-import com.tonic.yabr.analysis.ssa.ir.PhiInstruction;
 import com.tonic.yabr.analysis.ssa.type.IRType;
 import com.tonic.yabr.analysis.ssa.type.ReferenceType;
 import com.tonic.yabr.analysis.ssa.value.SSAValue;
-import com.tonic.yabr.analysis.ssa.value.Value;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -18,19 +16,13 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Pre-phi-elimination captures that exception emission depends on. Handler-block phi results
- * are unioned with their incomings so handler reads see the value written before the throwing
- * instruction rather than a copy inserted after it; handler values shared by several table
- * entries with different catch types are widened to Throwable for slot typing.
+ * Pre-phi-elimination captures that exception emission depends on. Handler values shared by
+ * several table entries with different catch types are widened to Throwable for slot typing.
  */
 public final class HandlerSupport {
 
-    public record UnionPair(SSAValue a, SSAValue b) {
-    }
-
     public record Captures(
             Set<IRBlock> originalBlocks,
-            List<UnionPair> unionPairs,
             Map<SSAValue, IRType> typeOverrides) {
 
     }
@@ -40,25 +32,7 @@ public final class HandlerSupport {
 
     public static Captures capture(IRMethod ir) {
         Set<IRBlock> originalBlocks = new LinkedHashSet<>(ir.getBlocks());
-        List<UnionPair> pairs = new ArrayList<>();
-        for (ExceptionHandler handler : ir.getExceptionHandlers()) {
-            IRBlock handlerBlock = handler.getHandlerBlock();
-            if (handlerBlock == null) {
-                continue;
-            }
-            for (PhiInstruction phi : handlerBlock.getPhiInstructions()) {
-                SSAValue result = phi.getResult();
-                if (result == null) {
-                    continue;
-                }
-                for (Value incoming : phi.getIncomingValues().values()) {
-                    if (incoming instanceof SSAValue ssa && !ssa.equals(result)) {
-                        pairs.add(new UnionPair(result, ssa));
-                    }
-                }
-            }
-        }
-        return new Captures(originalBlocks, pairs, multiCatchOverrides(ir));
+        return new Captures(originalBlocks, multiCatchOverrides(ir));
     }
 
     private static Map<SSAValue, IRType> multiCatchOverrides(IRMethod ir) {

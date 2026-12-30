@@ -1,11 +1,13 @@
 package com.tonic.j2cs.unit;
 
 import com.tonic.j2cs.bootstrap.BootstrapPolicy;
+import com.tonic.yabr.exception.MissingClassException;
 import com.tonic.yabr.parser.ClassPool;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -61,11 +63,11 @@ class BootstrapDriftTest {
 
     @Test
     void allowlistClassesAreLoadable() {
-        ClassPool pool = new ClassPool(true);
+        ClassPool pool = new ClassPool();
         for (String internal : BootstrapPolicy.bootstrappable()) {
             try {
-                pool.loadPlatformClass(internal + ".class");
-            } catch (IOException e) {
+                pool.loadLibraryClass(internal);
+            } catch (MissingClassException | UncheckedIOException e) {
                 fail("allowlisted class not loadable from the platform image: " + internal);
             }
         }

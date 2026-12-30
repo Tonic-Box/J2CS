@@ -3,7 +3,7 @@ package com.tonic.j2cs.pipeline;
 import com.tonic.j2cs.J2csException;
 import com.tonic.j2cs.shims.ShimRegistry;
 import com.tonic.yabr.parser.ClassFile;
-import com.tonic.yabr.util.Modifiers;
+import com.tonic.yabr.type.AccessFlags;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -32,7 +32,7 @@ public final class ClassHierarchy {
             infos.put(cf.getClassName(), new Info(
                     cf.getSuperClassName(),
                     List.copyOf(cf.getInterfaceNames()),
-                    Modifiers.isInterface(cf.getAccess())));
+                    AccessFlags.isInterface(cf.getAccess())));
         }
         Set<String> visited = new HashSet<>();
         Set<String> onStack = new HashSet<>();

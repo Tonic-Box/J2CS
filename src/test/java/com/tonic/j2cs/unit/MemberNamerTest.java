@@ -107,7 +107,7 @@ class MemberNamerTest {
         Path src = Files.writeString(dir.resolve(className + ".java"), source);
         Path classes = dir.resolve("classes-" + className);
         JavacHelper.compile(List.of(src), classes);
-        ClassPool pool = new ClassPool(true);
+        ClassPool pool = new ClassPool();
         try (InputStream in = Files.newInputStream(classes.resolve(className + ".class"))) {
             return pool.loadClass(in);
         }

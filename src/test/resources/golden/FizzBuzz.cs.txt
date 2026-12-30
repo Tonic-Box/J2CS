@@ -98,7 +98,7 @@ namespace jdefault
 
         internal static String label(int p0)
         {
-            return (((JRuntime.Irem(p0, 3)) != 0) ? (String.Wrap("n" + JRuntime.Str(p0))) : (String.Intern("Fizz")));
+            return (((JRuntime.Irem(p0, 3)) == 0) ? (String.Intern("Fizz")) : (String.Wrap("n" + JRuntime.Str(p0))));
         }
     }
 }

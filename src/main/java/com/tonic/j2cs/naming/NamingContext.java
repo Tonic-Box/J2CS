@@ -7,7 +7,7 @@ import com.tonic.j2cs.types.CsType;
 import com.tonic.j2cs.types.TypeMapper;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.MethodEntry;
-import com.tonic.yabr.util.Modifiers;
+import com.tonic.yabr.type.AccessFlags;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -209,12 +209,12 @@ public final class NamingContext {
             return;
         }
         ClassFile cf = appClassFiles.get(type);
-        if (cf == null || !Modifiers.isInterface(cf.getAccess())) {
+        if (cf == null || !AccessFlags.isInterface(cf.getAccess())) {
             return;
         }
         for (MethodEntry m : cf.getMethods()) {
             if (m.getName().equals(name) && m.getDesc().equals(desc)) {
-                if (Modifiers.isAbstract(m.getAccess())) {
+                if (AccessFlags.isAbstract(m.getAccess())) {
                     roots.add(type);
                 }
                 return;
@@ -246,12 +246,12 @@ public final class NamingContext {
             }
             for (MethodEntry m : cf.getMethods()) {
                 String n = m.getName();
-                if (n.equals("<clinit>") || Modifiers.isStatic(m.getAccess()) || Modifiers.isPrivate(m.getAccess())
+                if (n.equals("<clinit>") || AccessFlags.isStatic(m.getAccess()) || AccessFlags.isPrivate(m.getAccess())
                         || MemberNamer.isObjectOverride(n, m.getDesc())) {
                     continue;
                 }
                 String k = n + m.getDesc();
-                if (Modifiers.isAbstract(m.getAccess())) {
+                if (AccessFlags.isAbstract(m.getAccess())) {
                     if (requiredMethod.putIfAbsent(k, m) == null) {
                         requiredIface.put(k, iface);
                     }
@@ -346,10 +346,10 @@ public final class NamingContext {
             }
             for (MethodEntry m : cf.getMethods()) {
                 if (!m.getName().equals(name) || !m.getDesc().equals(desc)
-                        || Modifiers.isStatic(m.getAccess()) || Modifiers.isPrivate(m.getAccess())) {
+                        || AccessFlags.isStatic(m.getAccess()) || AccessFlags.isPrivate(m.getAccess())) {
                     continue;
                 }
-                if (Modifiers.isAbstract(m.getAccess())) {
+                if (AccessFlags.isAbstract(m.getAccess())) {
                     hasAbstract = true;
                 } else {
                     hasDefault = true;
@@ -411,7 +411,7 @@ public final class NamingContext {
 
     private Set<String> computeUniqueCtorDescs(String internalName) {
         ClassFile cf = appClassFiles.get(internalName);
-        if (cf == null || Modifiers.isInterface(cf.getAccess())) {
+        if (cf == null || AccessFlags.isInterface(cf.getAccess())) {
             return Set.of();
         }
         Map<String, Integer> signatureCounts = new HashMap<>();
@@ -455,7 +455,7 @@ public final class NamingContext {
         Map<String, Integer> ordinals = new LinkedHashMap<>();
         int ordinal = 0;
         for (com.tonic.yabr.parser.FieldEntry field : cf.getFields()) {
-            if (Modifiers.isStatic(field.getAccess()) && constantDesc.equals(field.getDesc())) {
+            if (AccessFlags.isStatic(field.getAccess()) && constantDesc.equals(field.getDesc())) {
                 ordinals.put(field.getName(), ordinal++);
             }
         }
@@ -548,7 +548,7 @@ public final class NamingContext {
         MemberNamer namer = namers.get(iface);
         if (namer != null && namer.declaresKey(name, desc)) {
             Integer access = namer.methodAccessOf(name, desc);
-            boolean isStatic = access != null && Modifiers.isStatic(access);
+            boolean isStatic = access != null && AccessFlags.isStatic(access);
             if (!isStatic) {
                 return new Resolved.AppMethod(iface, namer.findMethodName(name, desc), true);
             }

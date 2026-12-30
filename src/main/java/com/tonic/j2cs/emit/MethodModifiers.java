@@ -4,7 +4,7 @@ import com.tonic.j2cs.naming.MemberNamer;
 import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.shims.ShimRegistry;
 import com.tonic.yabr.parser.MethodEntry;
-import com.tonic.yabr.util.Modifiers;
+import com.tonic.yabr.type.AccessFlags;
 
 /**
  * C# modifier prefix for an emitted class method. Readability is a non-goal, so the rule is
@@ -19,13 +19,13 @@ public final class MethodModifiers {
 
     public static String prefixFor(NamingContext naming, String classInternalName, MethodEntry method) {
         int access = method.getAccess();
-        if (Modifiers.isStatic(access)) {
+        if (AccessFlags.isStatic(access)) {
             return "internal static ";
         }
-        if (Modifiers.isPrivate(access)) {
+        if (AccessFlags.isPrivate(access)) {
             return "internal ";
         }
-        boolean isAbstract = Modifiers.isAbstract(access);
+        boolean isAbstract = AccessFlags.isAbstract(access);
         boolean isRoot = classInternalName.equals("java/lang/Object");
         boolean isOverride = !isRoot
                 && (MemberNamer.isObjectOverride(method.getName(), method.getDesc())
@@ -61,7 +61,7 @@ public final class MethodModifiers {
             MemberNamer namer = naming.namerOf(ancestor);
             if (namer.declaresKey(name, desc)) {
                 Integer access = namer.methodAccessOf(name, desc);
-                if (access != null && !Modifiers.isPrivate(access) && !Modifiers.isStatic(access)) {
+                if (access != null && !AccessFlags.isPrivate(access) && !AccessFlags.isStatic(access)) {
                     return true;
                 }
             }

@@ -1,11 +1,14 @@
 package com.tonic.j2cs.frontend;
 
+import com.tonic.yabr.analysis.ssa.analysis.SlotDefinitions;
 import com.tonic.yabr.analysis.ssa.cfg.ExceptionHandler;
 import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
 import com.tonic.yabr.analysis.ssa.cfg.IRMethod;
 import com.tonic.yabr.analysis.ssa.ir.CopyInstruction;
+import com.tonic.yabr.analysis.ssa.ir.LoadLocalInstruction;
 import com.tonic.yabr.analysis.ssa.ir.PhiInstruction;
 import com.tonic.yabr.analysis.ssa.ir.IRInstruction;
+import com.tonic.yabr.analysis.ssa.ir.StoreLocalInstruction;
 import com.tonic.yabr.analysis.ssa.lower.CopyInfo;
 import com.tonic.yabr.analysis.ssa.type.IRType;
 import com.tonic.yabr.analysis.ssa.value.SSAValue;
@@ -16,6 +19,7 @@ import com.tonic.j2cs.model.SlotDecl;
 import com.tonic.j2cs.types.TypeMapper;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,10 +28,10 @@ import java.util.Set;
 
 /**
  * Groups SSA values into C# local slots. A phi result and every copy that feeds it share one
- * slot (union-find over the phi-copy mapping written by PhiEliminator), handler-phi webs are
- * merged via the captured union pairs, and every other value gets its own slot. Slot ids are
- * dense and assigned in deterministic traversal order over the full block order, which also
- * covers exception-handler subgraphs unreachable by normal edges.
+ * slot (union-find over the phi-copy mapping written by PhiEliminator), and every other value gets
+ * its own slot. The JVM local slot accesses left in the IR get slots of their own after those.
+ * Slot ids are dense and assigned in deterministic traversal order over the full block order,
+ * which also covers exception-handler subgraphs unreachable by normal edges.
  */
 public final class PhiCoalescer {
 
@@ -41,9 +45,6 @@ public final class PhiCoalescer {
             for (CopyInfo copy : entry.getValue()) {
                 union(parent, entry.getKey(), copy.copyValue());
             }
-        }
-        for (HandlerSupport.UnionPair pair : captures.unionPairs()) {
-            union(parent, pair.a(), pair.b());
         }
 
         List<IRBlock> blockOrder = HandlerSupport.buildBlockOrder(ir);
@@ -91,38 +92,12 @@ public final class PhiCoalescer {
         List<SlotDecl> slots = new ArrayList<>();
         Map<Integer, String> slotTypes = new HashMap<>();
         for (SSAValue value : members) {
-            SSAValue root = find(parent, value);
-            Integer slot = slotByRoot.get(root);
             IRType effectiveType = captures.typeOverrides().getOrDefault(value, value.getType());
             if (effectiveType == null) {
                 throw new J2csException("value v" + value.getId() + " has no type");
             }
-            String csText = typeMapper.computeType(effectiveType).csText();
-            if (slot == null) {
-                slot = slots.size();
-                slotByRoot.put(root, slot);
-                slots.add(new SlotDecl(slot, effectiveType));
-                slotTypes.put(slot, csText);
-            } else if (!slotTypes.get(slot).equals(csText)) {
-                // A JVM slot reused across a merge can carry values of different but compatible
-                // reference types (e.g. an Object arm and a Throwable arm of a phi). C# needs one
-                // declared type, so widen the slot to java.lang.Object — every reference value
-                // stores into it and use sites narrow with a cast. A primitive on either side is a
-                // genuine type pun (int vs long, reference vs primitive) and stays an error.
-                boolean bothReference = slots.get(slot).computeType().isReference()
-                        && effectiveType.isReference();
-                if (!bothReference) {
-                    throw new J2csException("phi group type conflict in slot s" + slot + ": "
-                            + slotTypes.get(slot) + " vs " + csText + " (v" + value.getId() + ")");
-                }
-                IRType objectType = IRType.fromInternalName("java/lang/Object");
-                String objectCs = typeMapper.computeType(objectType).csText();
-                if (!objectCs.equals(slotTypes.get(slot))) {
-                    slots.set(slot, new SlotDecl(slot, objectType));
-                    slotTypes.put(slot, objectCs);
-                }
-            }
-            slotOf.put(value, slot);
+            slotOf.put(value, joinSlot(find(parent, value), effectiveType, "phi group",
+                    "v" + value.getId(), slotByRoot, slots, slotTypes, typeMapper));
         }
         // A copy that materializes a type-pun phi lands a primitive value in a separate, specific
         // reference slot (the phi's other arms coalesced to that reference type). Coercing the copy
@@ -160,10 +135,84 @@ public final class PhiCoalescer {
                 }
             }
         }
+        Map<IRInstruction, Integer> localSlotOf = localSlots(ir, blockOrder, typeMapper, slots, slotTypes);
         return new LoweredMethod(ir, slotOf, slots, blockOrder,
                 Set.copyOf(captures.originalBlocks().isEmpty()
                         ? new LinkedHashSet<>(ir.getBlocks())
-                        : captures.originalBlocks()));
+                        : captures.originalBlocks()),
+                localSlotOf);
+    }
+
+    /**
+     * Puts a member of the given type into the slot of its group, creating the slot for the group's
+     * first member. A JVM slot reused across a merge can carry values of different but compatible
+     * reference types (e.g. an Object arm and a Throwable arm of a phi). C# needs one declared
+     * type, so the slot widens to java.lang.Object: every reference value stores into it and use
+     * sites narrow with a cast. A primitive on either side is a genuine type pun (int vs long,
+     * reference vs primitive) and stays an error.
+     */
+    private static <K> int joinSlot(K root, IRType type, String group, String member,
+                                    Map<K, Integer> slotByRoot, List<SlotDecl> slots,
+                                    Map<Integer, String> slotTypes, TypeMapper typeMapper) {
+        String csText = typeMapper.computeType(type).csText();
+        Integer slot = slotByRoot.get(root);
+        if (slot == null) {
+            slot = slots.size();
+            slotByRoot.put(root, slot);
+            slots.add(new SlotDecl(slot, type));
+            slotTypes.put(slot, csText);
+        } else if (!slotTypes.get(slot).equals(csText)) {
+            boolean bothReference = slots.get(slot).computeType().isReference() && type.isReference();
+            if (!bothReference) {
+                throw new J2csException(group + " type conflict in slot s" + slot + ": "
+                        + slotTypes.get(slot) + " vs " + csText + " (" + member + ")");
+            }
+            IRType objectType = IRType.fromInternalName("java/lang/Object");
+            String objectCs = typeMapper.computeType(objectType).csText();
+            if (!objectCs.equals(slotTypes.get(slot))) {
+                slots.set(slot, new SlotDecl(slot, objectType));
+                slotTypes.put(slot, objectCs);
+            }
+        }
+        return slot;
+    }
+
+    /**
+     * Gives the JVM local slot accesses left in the IR their slots. A read shares one with every
+     * store it can observe, so the slot holds what the JVM local held when the read runs.
+     */
+    private static Map<IRInstruction, Integer> localSlots(IRMethod ir, List<IRBlock> blockOrder,
+                                                          TypeMapper typeMapper, List<SlotDecl> slots,
+                                                          Map<Integer, String> slotTypes) {
+        Map<IRInstruction, IRInstruction> parent = new IdentityHashMap<>();
+        Map<IRInstruction, Integer> localIndexOf = new LinkedHashMap<>();
+        SlotDefinitions definitions = new SlotDefinitions(ir);
+        for (IRBlock block : blockOrder) {
+            for (IRInstruction instr : block.getInstructions()) {
+                if (instr instanceof StoreLocalInstruction store) {
+                    localIndexOf.put(store, store.getLocalIndex());
+                } else if (instr instanceof LoadLocalInstruction read) {
+                    localIndexOf.put(read, read.getLocalIndex());
+                    for (StoreLocalInstruction store : definitions.reaching(read).getStores()) {
+                        union(parent, read, store);
+                    }
+                }
+            }
+        }
+        Map<IRInstruction, Integer> slotByRoot = new IdentityHashMap<>();
+        Map<IRInstruction, Integer> localSlotOf = new IdentityHashMap<>();
+        for (Map.Entry<IRInstruction, Integer> access : localIndexOf.entrySet()) {
+            IRInstruction instr = access.getKey();
+            IRType type = instr instanceof StoreLocalInstruction store
+                    ? store.getValue().getType()
+                    : instr.getResult().getType();
+            if (type == null) {
+                throw new J2csException("access to local " + access.getValue() + " has no type");
+            }
+            localSlotOf.put(instr, joinSlot(find(parent, instr), type, "local slot",
+                    "local " + access.getValue(), slotByRoot, slots, slotTypes, typeMapper));
+        }
+        return localSlotOf;
     }
 
     /**
@@ -181,23 +230,23 @@ public final class PhiCoalescer {
         };
     }
 
-    private static SSAValue find(Map<SSAValue, SSAValue> parent, SSAValue value) {
-        SSAValue root = value;
+    private static <T> T find(Map<T, T> parent, T value) {
+        T root = value;
         while (parent.containsKey(root)) {
             root = parent.get(root);
         }
-        SSAValue current = value;
+        T current = value;
         while (parent.containsKey(current)) {
-            SSAValue next = parent.get(current);
+            T next = parent.get(current);
             parent.put(current, root);
             current = next;
         }
         return root;
     }
 
-    private static void union(Map<SSAValue, SSAValue> parent, SSAValue a, SSAValue b) {
-        SSAValue rootA = find(parent, a);
-        SSAValue rootB = find(parent, b);
+    private static <T> void union(Map<T, T> parent, T a, T b) {
+        T rootA = find(parent, a);
+        T rootB = find(parent, b);
         if (!rootA.equals(rootB)) {
             parent.put(rootB, rootA);
         }

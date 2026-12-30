@@ -58,7 +58,6 @@ namespace j2cs.reflect
 // ==== gen/jdefault.Exceptions2.cs ====
 namespace jdefault
 {
-    using java.io;
     using java.lang;
 
     internal class Exceptions2 : Object
@@ -80,267 +79,121 @@ namespace jdefault
 
         internal static void main(String[] p0)
         {
-            String[] s0 = null;
-            MyException s1 = null;
-            String s2 = null;
-            MyException s3 = null;
-            PrintStream s4 = null;
-            String s5 = null;
-            PrintStream s6 = null;
-            int s7 = 0;
-            int s8 = 0;
-            MyException s9 = null;
-            String s10 = null;
-            MyException s11 = null;
-            PrintStream s12 = null;
-            String s13 = null;
-            String s14 = null;
-            Throwable s15 = null;
-            PrintStream s16 = null;
-            String s17 = null;
-            Exception s18 = null;
-            PrintStream s19 = null;
-            String s20 = null;
-            String s21 = null;
-            PrintStream s22 = null;
-            int s23 = 0;
-            String s24 = null;
-            PrintStream s25 = null;
-            int s26 = 0;
-            String s27 = null;
-            PrintStream s28 = null;
-            int s29 = 0;
-            String s30 = null;
-            int s31 = 0;
-            int s32 = 0;
-            int s33 = 0;
-            int s34 = 0;
-            MyException s35 = null;
-            int s36 = 0;
-            int s37 = 0;
-            MyException s38 = null;
-            String s39 = null;
-            int s40 = 0;
-            int s41 = 0;
-            MyException s42 = null;
-            int s43 = 0;
-            int s44 = 0;
-            PrintStream s45 = null;
-            PrintStream s46 = null;
-            int s47 = 0;
-            int s48 = 0;
-            PrintStream s49 = null;
-            int s50 = 0;
-            int s51 = 0;
-            PrintStream s52 = null;
-            int s53 = 0;
-            int s54 = 0;
-            PrintStream s55 = null;
-            String s56 = null;
-            MyException s57 = null;
-            MyException s58 = null;
-            PrintStream s59 = null;
-            String s60 = null;
-            String s61 = null;
-            s0 = p0;
-            int __state = 0;
-            int __region = -1;
-            Throwable __p = null;
-            while (true)
+            try
             {
-                try
+                throw JThrow.of(new MyException(String.Intern("boom")));
+            }
+            catch (global::System.Exception __e0)
+            {
+                if (__e0 is global::System.NotSupportedException) throw;
+                Throwable __ex1 = JRuntime.Normalize(__e0);
+                if (__ex1 is MyException)
                 {
-                    switch (__state)
+                    MyException local1 = (MyException)__ex1;
+                    System.@out.println(local1.getMessage());
+                    System.@out.println(local1.code__2());
+                    try
                     {
-                        case 1: goto B1;
-                        case 2: goto B4;
-                        case 3: goto B6;
-                        case 4: goto B8;
-                        case 5: goto B16;
-                        case 6: goto B21;
+                        Exceptions2.level1(3);
                     }
-                    B0: ;
-                    __region = 0;
-                    s1 = new MyException(RawNew.I);
-                    s2 = String.Intern("boom");
-                    ((MyException)s1).__init_Ljava_lang_String__V(s2);
-                    throw JThrow.of(s1);
-                    B1: ;
-                    __region = -1;
-                    s4 = System.@out;
-                    s5 = s3.getMessage();
-                    s4.println(s5);
-                    s6 = System.@out;
-                    s7 = s3.code__2();
-                    s6.println(s7);
-                    goto B2;
-                    B2: ;
-                    __region = 1;
-                    s8 = 3;
-                    Exceptions2.level1(s8);
-                    goto B3;
-                    B3: ;
-                    __region = -1;
-                    goto B5;
-                    B5: ;
-                    __region = 2;
-                    s9 = new MyException(RawNew.I);
-                    s10 = String.Intern("inner");
-                    ((MyException)s9).__init_Ljava_lang_String__V(s10);
-                    throw JThrow.of(s9);
-                    B4: ;
-                    __region = -1;
-                    s12 = System.@out;
-                    s13 = s11.getMessage();
-                    s14 = String.Wrap("propagated: " + JRuntime.Str(s13));
-                    s12.println(s14);
-                    goto B5;
-                    B6: ;
-                    __region = 2;
-                    goto B7;
-                    B7: ;
-                    __region = 3;
-                    s16 = System.@out;
-                    s17 = String.Intern("finally ran");
-                    s16.println(s17);
-                    throw JThrow.of(s15);
-                    B8: ;
-                    __region = -1;
-                    s19 = System.@out;
-                    s20 = s18.getMessage();
-                    s21 = String.Wrap("outer caught: " + JRuntime.Str(s20));
-                    s19.println(s21);
-                    s22 = System.@out;
-                    s23 = 0;
-                    s24 = Exceptions2.classify(s23);
-                    s22.println(s24);
-                    s25 = System.@out;
-                    s26 = 1;
-                    s27 = Exceptions2.classify(s26);
-                    s25.println(s27);
-                    s28 = System.@out;
-                    s29 = 2;
-                    s30 = Exceptions2.classify(s29);
-                    s28.println(s30);
-                    s31 = 0;
-                    s32 = 0;
-                    s33 = s31;
-                    s34 = s32;
-                    s35 = null;
-                    goto B9;
-                    B9: ;
-                    __region = -1;
-                    s36 = 5;
-                    if (s34 >= s36) goto B18;
-                    goto B10;
-                    B10: ;
-                    __region = 4;
-                    s37 = 2;
-                    if (s34 != s37) goto B12;
-                    goto B11;
-                    B11: ;
-                    __region = 4;
-                    s38 = new MyException(RawNew.I);
-                    s39 = String.Intern("skip");
-                    ((MyException)s38).__init_Ljava_lang_String__V(s39);
-                    throw JThrow.of(s38);
-                    B12: ;
-                    __region = 4;
-                    s40 = 4;
-                    if (s34 != s40) goto B14;
-                    goto B13;
-                    B13: ;
-                    __region = -1;
-                    goto B18;
-                    B14: ;
-                    __region = 5;
-                    s33 = s33 + s34;
-                    goto B15;
-                    B15: ;
-                    __region = -1;
-                    s41 = s33;
-                    s42 = s35;
-                    goto B17;
-                    B17: ;
-                    __region = -1;
-                    s43 = 1;
-                    s44 = s34 + s43;
-                    s33 = s41;
-                    s34 = s44;
-                    s35 = s42;
-                    goto B9;
-                    B18: ;
-                    __region = -1;
-                    s45 = System.@out;
-                    s45.println(s33);
-                    goto B19;
-                    B19: ;
-                    __region = 6;
-                    Exceptions2.rethrower();
-                    goto B20;
-                    B20: ;
-                    __region = -1;
-                    goto B22;
-                    B22: ;
-                    __region = -1;
-                    s46 = System.@out;
-                    s47 = 0;
-                    s48 = Exceptions2.multiCatch(s47);
-                    s46.println(s48);
-                    s49 = System.@out;
-                    s50 = 1;
-                    s51 = Exceptions2.multiCatch(s50);
-                    s49.println(s51);
-                    s52 = System.@out;
-                    s53 = 2;
-                    s54 = Exceptions2.multiCatch(s53);
-                    s52.println(s54);
-                    s55 = System.@out;
-                    s56 = String.Intern("done");
-                    s55.println(s56);
-                    return;
-                    B16: ;
-                    __region = -1;
-                    s41 = s33;
-                    s42 = s57;
-                    goto B17;
-                    B21: ;
-                    __region = -1;
-                    s59 = System.@out;
-                    s60 = s58.getMessage();
-                    s61 = String.Wrap("rethrown: " + JRuntime.Str(s60));
-                    s59.println(s61);
-                    goto B22;
+                    catch (global::System.Exception __e2)
+                    {
+                        if (__e2 is global::System.NotSupportedException) throw;
+                        Throwable __ex3 = JRuntime.Normalize(__e2);
+                        if (__ex3 is MyException)
+                        {
+                            MyException local1_1 = (MyException)__ex3;
+                            System.@out.println(String.Wrap("propagated: " + JRuntime.Str(local1_1.getMessage())));
+                        }
+                        else
+                        {
+                            throw;
+                        }
+                    }
+                    try
+                    {
+                        try
+                        {
+                            throw JThrow.of(new MyException(String.Intern("inner")));
+                        }
+                        finally
+                        {
+                            System.@out.println(String.Intern("finally ran"));
+                        }
+                    }
+                    catch (global::System.Exception __e4)
+                    {
+                        if (__e4 is global::System.NotSupportedException) throw;
+                        Throwable __ex5 = JRuntime.Normalize(__e4);
+                        if (__ex5 is Exception)
+                        {
+                            Exception local1_2 = (Exception)__ex5;
+                            System.@out.println(String.Wrap("outer caught: " + JRuntime.Str(local1_2.getMessage())));
+                            System.@out.println(Exceptions2.classify(0));
+                            System.@out.println(Exceptions2.classify(1));
+                            System.@out.println(Exceptions2.classify(2));
+                            int local1_3 = 0;
+                            for (int local2_1 = 0; local2_1 < 5; local2_1++)
+                            {
+                                try
+                                {
+                                    if (local2_1 == 2)
+                                    {
+                                        throw JThrow.of(new MyException(String.Intern("skip")));
+                                    }
+                                    if (local2_1 == 4)
+                                    {
+                                        break;
+                                    }
+                                    local1_3 = unchecked(local1_3 + local2_1);
+                                }
+                                catch (global::System.Exception __e6)
+                                {
+                                    if (__e6 is global::System.NotSupportedException) throw;
+                                    Throwable __ex7 = JRuntime.Normalize(__e6);
+                                    if (__ex7 is MyException)
+                                    {
+                                        MyException local3 = (MyException)__ex7;
+                                    }
+                                    else
+                                    {
+                                        throw;
+                                    }
+                                }
+                            }
+                            System.@out.println(local1_3);
+                            try
+                            {
+                                Exceptions2.rethrower();
+                            }
+                            catch (global::System.Exception __e8)
+                            {
+                                if (__e8 is global::System.NotSupportedException) throw;
+                                Throwable __ex9 = JRuntime.Normalize(__e8);
+                                if (__ex9 is MyException)
+                                {
+                                    MyException local2_2 = (MyException)__ex9;
+                                    System.@out.println(String.Wrap("rethrown: " + JRuntime.Str(local2_2.getMessage())));
+                                }
+                                else
+                                {
+                                    throw;
+                                }
+                            }
+                            System.@out.println(Exceptions2.multiCatch(0));
+                            System.@out.println(Exceptions2.multiCatch(1));
+                            System.@out.println(Exceptions2.multiCatch(2));
+                            System.@out.println(String.Intern("done"));
+                            return;
+                        }
+                        else
+                        {
+                            throw;
+                        }
+                    }
                 }
-                catch (global::System.Exception __e)
+                else
                 {
-                    if (__e is global::System.NotSupportedException) throw;
-                    __p = JRuntime.Normalize(__e);
-                    switch (__region)
-                    {
-                        case 0:
-                            if (__p is MyException) { s3 = (MyException)__p; __state = 1; continue; }
-                            break;
-                        case 1:
-                            if (__p is MyException) { s11 = (MyException)__p; __state = 2; continue; }
-                            break;
-                        case 2:
-                            { s15 = __p; __state = 3; continue; }
-                            if (__p is Exception) { s18 = (Exception)__p; __state = 4; continue; }
-                            break;
-                        case 3:
-                            if (__p is Exception) { s18 = (Exception)__p; __state = 4; continue; }
-                            break;
-                        case 4:
-                            if (__p is MyException) { s57 = (MyException)__p; __state = 5; continue; }
-                            break;
-                        case 5:
-                            if (__p is MyException) { s57 = (MyException)__p; __state = 5; continue; }
-                            break;
-                        case 6:
-                            if (__p is MyException) { s58 = (MyException)__p; __state = 6; continue; }
-                            break;
-                    }
                     throw;
                 }
             }
@@ -353,28 +206,27 @@ namespace jdefault
 
         internal static void level2(int p0)
         {
-            if (p0 <= 0)
+            if (p0 > 0)
             {
-                return;
+                throw JThrow.of(new MyException(String.Wrap("deep " + JRuntime.Str(p0))));
             }
-            throw JThrow.of(new MyException(String.Wrap("deep " + JRuntime.Str(p0))));
         }
 
         internal static String classify(int p0)
         {
             try
             {
-                if (p0 != 0)
+                if (p0 == 0)
                 {
-                    if (p0 == 1)
-                    {
-                        IllegalStateException __t0 = new IllegalStateException(RawNew.I);
-                        __t0.__init_Ljava_lang_String__V(String.Intern("one"));
-                        throw JThrow.of(__t0);
-                    }
-                    return String.Intern("none");
+                    throw JThrow.of(new MyException(String.Intern("zero")));
                 }
-                throw JThrow.of(new MyException(String.Intern("zero")));
+                if (p0 == 1)
+                {
+                    IllegalStateException __t0 = new IllegalStateException(RawNew.I);
+                    __t0.__init_Ljava_lang_String__V(String.Intern("one"));
+                    throw JThrow.of(__t0);
+                }
+                return String.Intern("none");
             }
             catch (global::System.Exception __e1)
             {
@@ -423,19 +275,19 @@ namespace jdefault
         {
             try
             {
-                if (p0 != 0)
+                if (p0 == 0)
                 {
-                    if (p0 == 1)
-                    {
-                        NumberFormatException __t0 = new NumberFormatException(RawNew.I);
-                        __t0.__init_Ljava_lang_String__V(String.Intern("n"));
-                        throw JThrow.of(__t0);
-                    }
-                    return 100;
+                    IllegalStateException __t0 = new IllegalStateException(RawNew.I);
+                    __t0.__init_Ljava_lang_String__V(String.Intern("s"));
+                    throw JThrow.of(__t0);
                 }
-                IllegalStateException __t1 = new IllegalStateException(RawNew.I);
-                __t1.__init_Ljava_lang_String__V(String.Intern("s"));
-                throw JThrow.of(__t1);
+                if (p0 == 1)
+                {
+                    NumberFormatException __t1 = new NumberFormatException(RawNew.I);
+                    __t1.__init_Ljava_lang_String__V(String.Intern("n"));
+                    throw JThrow.of(__t1);
+                }
+                return 100;
             }
             catch (global::System.Exception __e2)
             {

@@ -31,7 +31,7 @@ class YabrSmokeTest {
         Path classesDir = dir.resolve("classes");
         JavacHelper.compile(List.of(source), classesDir);
 
-        ClassPool pool = new ClassPool(true);
+        ClassPool pool = new ClassPool();
         ClassFile classFile;
         try (InputStream in = Files.newInputStream(classesDir.resolve("Smoke.class"))) {
             classFile = pool.loadClass(in);

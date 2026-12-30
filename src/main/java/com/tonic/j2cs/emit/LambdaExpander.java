@@ -11,7 +11,7 @@ import com.tonic.j2cs.naming.NamingContext;
 import com.tonic.j2cs.naming.Resolved;
 import com.tonic.j2cs.shims.ShimTarget;
 import com.tonic.j2cs.types.TypeMapper;
-import com.tonic.yabr.util.Modifiers;
+import com.tonic.yabr.type.AccessFlags;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -219,7 +219,7 @@ public final class LambdaExpander {
         }
         MemberNamer namer = naming.namerOf(owner);
         Integer access = namer.methodAccessOf(impl.getName(), impl.getDescriptor());
-        if (access == null || !Modifiers.isPrivate(access)) {
+        if (access == null || !AccessFlags.isPrivate(access)) {
             throw new UnsupportedBodyException("invokespecial method reference not supported: "
                     + owner + "." + impl.getName());
         }

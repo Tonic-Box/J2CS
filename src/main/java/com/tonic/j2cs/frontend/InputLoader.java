@@ -29,7 +29,7 @@ public final class InputLoader {
             throw new J2csException("input file not found: " + input);
         }
         String fileName = input.getFileName().toString().toLowerCase();
-        ClassPool pool = new ClassPool(true);
+        ClassPool pool = new ClassPool();
         String manifestMain = null;
         if (fileName.endsWith(".jar")) {
             manifestMain = loadJar(pool, input);

@@ -2,12 +2,10 @@ package com.tonic.j2cs.unit;
 
 import com.tonic.yabr.analysis.ssa.SSA;
 import com.tonic.yabr.analysis.ssa.cfg.ExceptionHandler;
-import com.tonic.yabr.analysis.ssa.cfg.IRBlock;
 import com.tonic.yabr.analysis.ssa.cfg.IRMethod;
-import com.tonic.yabr.analysis.ssa.ir.IRInstruction;
 import com.tonic.yabr.analysis.ssa.ir.LoadLocalInstruction;
-import com.tonic.yabr.analysis.ssa.ir.StoreLocalInstruction;
 import com.tonic.yabr.analysis.ssa.lower.PhiEliminator;
+import com.tonic.yabr.analysis.ssa.lower.SlotAccessLowering;
 import com.tonic.yabr.analysis.ssa.transform.DeadCodeElimination;
 import com.tonic.yabr.analysis.ssa.value.SSAValue;
 import com.tonic.j2cs.frontend.HandlerSupport;
@@ -26,8 +24,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -69,7 +68,7 @@ class HandlerFrontendTest {
     }
 
     @Test
-    void handlerPhiWebsShareSlots() throws IOException {
+    void handlerReadSharesTheSlotOfTheStoresItObserves() throws IOException {
         Lowered result = lower("H3",
                 "class H3 { static int f(int x) {"
                         + " int a = 1;"
@@ -79,11 +78,12 @@ class HandlerFrontendTest {
                         + "  return 100 / x;"
                         + " } catch (ArithmeticException e) { return a; } } }",
                 "f");
-        assertFalse(result.captures.unionPairs().isEmpty(), "expected handler phi union pairs");
-        for (HandlerSupport.UnionPair pair : result.captures.unionPairs()) {
-            assertEquals(result.lowered.slotOf().get(pair.a()), result.lowered.slotOf().get(pair.b()),
-                    "handler phi web must share one slot");
-        }
+        Set<Integer> readSlots = new HashSet<>();
+        Set<Integer> storeSlots = new HashSet<>();
+        result.lowered.localSlotOf().forEach((access, slot) ->
+                (access instanceof LoadLocalInstruction ? readSlots : storeSlots).add(slot));
+        assertEquals(1, readSlots.size(), "the handler reads one local");
+        assertEquals(readSlots, storeSlots, "the stores a handler observes must share the slot it reads");
     }
 
     @Test
@@ -112,7 +112,7 @@ class HandlerFrontendTest {
                 source);
         Path classes = dir.resolve("classes-" + className);
         JavacHelper.compile(List.of(src), classes);
-        ClassPool pool = new ClassPool(true);
+        ClassPool pool = new ClassPool();
         ClassFile cf;
         try (InputStream in = Files.newInputStream(classes.resolve(className + ".class"))) {
             cf = pool.loadClass(in);
@@ -121,25 +121,11 @@ class HandlerFrontendTest {
                 .filter(m -> m.getName().equals(methodName))
                 .findFirst()
                 .orElseThrow();
-        IRMethod ir = new SSA(cf.getConstPool()).withExceptionLocalResolution().lift(method);
-        strip(ir);
+        IRMethod ir = new SSA(cf.getConstPool()).lift(method);
+        SlotAccessLowering.run(ir);
         DeadCodeElimination.removeUnreachableBlocks(ir);
         HandlerSupport.Captures captures = HandlerSupport.capture(ir);
         new PhiEliminator().eliminate(ir);
         return new Lowered(PhiCoalescer.coalesce(ir, new TypeMapper(), captures), captures);
-    }
-
-    private static void strip(IRMethod method) {
-        for (IRBlock block : method.getBlocks()) {
-            List<IRInstruction> toRemove = new ArrayList<>();
-            for (IRInstruction instr : block.getInstructions()) {
-                if (instr instanceof LoadLocalInstruction || instr instanceof StoreLocalInstruction) {
-                    toRemove.add(instr);
-                }
-            }
-            for (IRInstruction instr : toRemove) {
-                block.removeInstruction(instr);
-            }
-        }
     }
 }
