@@ -28,7 +28,7 @@ configurations.all {
 
 dependencies {
     //implementation("com.tonic:YABR:1.0.1")
-    implementation("com.github.Tonic-Box:YABR:80287e3b9d")
+    implementation("com.github.Tonic-Box:YABR:83ad805e15")
 
     testImplementation(platform("org.junit:junit-bom:5.10.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
