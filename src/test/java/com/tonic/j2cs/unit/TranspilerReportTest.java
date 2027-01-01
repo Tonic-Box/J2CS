@@ -37,6 +37,35 @@ class TranspilerReportTest {
     }
 
     @Test
+    void assertsInInterfaceMethodsAreStructured(@TempDir Path dir) throws Exception {
+        Path src = Files.writeString(dir.resolve("App.java"), """
+                public class App {
+                    interface Sized {
+                        int size();
+
+                        default int checked(int limit) {
+                            assert size() < limit : "too big " + size();
+                            return size() + 1;
+                        }
+                    }
+
+                    public static void main(String[] args) {
+                        Sized sized = () -> 7;
+                        System.out.println(sized.checked(9));
+                    }
+                }
+                """);
+        Path classes = dir.resolve("classes");
+        JavacHelper.compile(List.of(src), classes);
+        Path jar = TestJars.jar(dir.resolve("app.jar"), classes, "App");
+
+        TranspileResult result = new Transpiler().transpile(CliOptions.noBuild(jar, dir.resolve("out")));
+
+        String report = Files.readString(result.reportPath());
+        assertTrue(report.contains("classic fallback 0"), report);
+    }
+
+    @Test
     void unsupportedSummaryCategorizesAndRanks() {
         TranspileReport report = new TranspileReport();
         report.unsupportedMethod("A", "m", "()V", "shim member not implemented: java/util/Map.get");

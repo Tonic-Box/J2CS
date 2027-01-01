@@ -45,6 +45,7 @@ import com.tonic.yabr.analysis.source.ast.stmt.WhileStmt;
 import com.tonic.yabr.analysis.source.ast.type.PrimitiveSourceType;
 import com.tonic.yabr.analysis.source.ast.type.ReferenceSourceType;
 import com.tonic.yabr.analysis.source.ast.type.SourceType;
+import com.tonic.yabr.analysis.source.classfile.AssertionStatus;
 import com.tonic.yabr.analysis.ssa.type.IRType;
 import com.tonic.yabr.analysis.ssa.value.SSAValue;
 import com.tonic.j2cs.emit.CallRenderer;
@@ -87,6 +88,7 @@ final class StructuredBodyEmitter {
 
     private CsWriter w;
     private String currentClass;
+    private String assertionStatusOwner;
     private String returnDesc;
     private StructuredRecovery.Recovered recovered;
     private Map<String, String> names;
@@ -113,6 +115,7 @@ final class StructuredBodyEmitter {
         this.recovered = recovered;
         this.foldForInit = foldForInit;
         this.currentClass = classFile.getClassName();
+        this.assertionStatusOwner = AssertionStatus.keeperFor(classFile);
         this.returnDesc = TypeMapper.returnDescriptor(method.getDesc());
         this.names = new HashMap<>();
         this.declaredDesc = new HashMap<>();
@@ -323,9 +326,12 @@ final class StructuredBodyEmitter {
         }
     }
 
-    /** An assert tests the flag its class fills from the assertion status, as javac writes it. */
+    /**
+     * An assert tests the flag filled from the assertion status, as javac writes it. A class keeps the
+     * flag itself, an interface has it in a helper class.
+     */
     private void emitAssert(AssertStmt a) {
-        Expression enabled = not(FieldAccessExpr.staticField(currentClass, "$assertionsDisabled",
+        Expression enabled = not(FieldAccessExpr.staticField(assertionStatusOwner, AssertionStatus.FIELD,
                 PrimitiveSourceType.BOOLEAN).withDescriptor("Z"));
         List<Expression> message = a.getMessage() == null ? List.of() : List.of(a.getMessage());
         String type = message.isEmpty() ? "" : descOf(a.getMessage().getType());
